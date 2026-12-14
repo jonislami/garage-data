@@ -9,6 +9,9 @@ import { PageHeader, SearchInput, EmptyState, TableSkeleton, StatusBadge, useToa
 import { formatMoney, formatDate, todayISO, rowDate, invoiceNumber, matches } from '../lib/format';
 import { DeleteRegularDialog } from '../components/RegularInvoiceDialogs';
 import { vehicleName } from '../lib/vehicle';
+import { L } from '../lib/i18n';
+import VehiclePicker from '../components/VehiclePicker';
+import { useWorkshopTax, taxRegimeFor, isFrenchRegime, frenchTotals } from '../lib/tax';
 
 const EMPTY_ITEM = { category: 'labor', description: '', price: '', quantity: 1, unit: 'pcs', cost_price: 0, inventory_id: null };
 
@@ -31,12 +34,12 @@ function StockPicker({ inventory, onPick, al, currency }) {
       <SearchInput
         value={q}
         onChange={v => { setQ(v); setOpen(true); }}
-        placeholder={al ? 'Kërko në stok (emri / nr. pjesës)' : 'Search stock (name / part no.)'}
+        placeholder={L('Kërko në stok (emri / nr. pjesës)', 'Search stock (name / part no.)', 'Rechercher dans le stock (désignation / réf.)')}
       />
       {open && (
         <div className="absolute z-30 mt-1 w-full md:w-96 max-h-72 overflow-y-auto card shadow-lg">
           {results.length === 0 ? (
-            <p className="px-3 py-3 text-sm text-gray-500">{al ? 'Asnjë pjesë nuk u gjet.' : 'No matching parts.'}</p>
+            <p className="px-3 py-3 text-sm text-gray-500">{L('Asnjë pjesë nuk u gjet.', 'No matching parts.', 'Aucune pièce correspondante.')}</p>
           ) : results.map(item => (
             <button
               key={item.id}
@@ -52,7 +55,7 @@ function StockPicker({ inventory, onPick, al, currency }) {
               <span className="text-right shrink-0">
                 <span className="block text-sm font-mono">{formatMoney(item.unit_price, currency)}</span>
                 <span className={`block text-xs ${item.quantity <= 0 ? 'text-red-600' : 'text-gray-500'}`}>
-                  {item.quantity} {al ? 'në stok' : 'in stock'}
+                  {item.quantity} {L('në stok', 'in stock', 'en stock')}
                 </span>
               </span>
             </button>
@@ -68,6 +71,7 @@ export default function Services() {
   const [searchParams] = useSearchParams();
   const editId = searchParams.get('edit');
   const wantsNew = searchParams.get('new');
+  const carParam = searchParams.get('car'); // “New job” from a client's vehicle
   const toast = useToast();
 
   const { isOnline, addToQueue } = useSync();
@@ -88,7 +92,8 @@ export default function Services() {
   const [timeFilter, setTimeFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  const [selectedCarId, setSelectedCarId] = useState('');
+  const [selectedCarId, setSelectedCarId] = useState(() => (!editId && carParam) || '');
+  const tax = useWorkshopTax();
   const [jobStatus, setJobStatus] = useState('Pending');
   const [serviceDate, setServiceDate] = useState(todayISO());
   const [lineItems, setLineItems] = useState([]);
@@ -103,7 +108,8 @@ export default function Services() {
 
   useEffect(() => {
     if (wantsNew && !editId) setShowForm(true);
-  }, [wantsNew, editId]);
+    if (wantsNew && !editId && carParam) setSelectedCarId(carParam);
+  }, [wantsNew, editId, carParam]);
 
   useEffect(() => {
     if (editId && services.length > 0) {
@@ -148,7 +154,7 @@ export default function Services() {
             .eq('workshop_id', wid)
             .order('service_date', { ascending: false, nullsFirst: false })
             .order('created_at', { ascending: false }),
-          supabase.from('cars').select('id, make, model, plate, clients(full_name)').eq('workshop_id', wid).order('make'),
+          supabase.from('cars').select('id, make, model, year, plate, vin, clients(full_name, phone)').eq('workshop_id', wid).order('plate'),
           supabase.from('inventory').select('*').eq('workshop_id', wid).order('part_name'),
         ]);
         setCurrency(shop.data?.currency || '€');
@@ -168,7 +174,7 @@ export default function Services() {
 
   function handleAddLineItem() {
     if (!newItem.description || newItem.price === '' || !newItem.quantity) {
-      toast.error(al ? 'Plotëso përshkrimin, sasinë dhe çmimin.' : 'Fill in description, quantity and price.');
+      toast.error(L('Plotëso përshkrimin, sasinë dhe çmimin.', 'Fill in description, quantity and price.', 'Renseignez la description, la quantité et le prix.'));
       return;
     }
     setLineItems([...lineItems, { ...newItem }]);
@@ -185,7 +191,11 @@ export default function Services() {
   }
 
   const subtotal = lineItems.reduce((sum, i) => sum + Number(i.price) * Number(i.quantity), 0);
-  const total = subtotal - Number(discount || 0);
+  const total = subtotal - Number(discount || 0); // stored as the job's cost (before VAT)
+  const editingJob = editId ? services.find(s => s.id === editId) : null;
+  const jobRegime = editingJob ? (editingJob.tax_regime || 'XK') : taxRegimeFor(tax);
+  const french = isFrenchRegime(jobRegime);
+  const frTotals = french ? frenchTotals(lineItems, discount, jobRegime) : null;
 
   function handleCancel() {
     setShowForm(false); navigate('/services'); setSelectedCarId(''); setLineItems([]);
@@ -196,9 +206,7 @@ export default function Services() {
   async function handleDeleteService(id) {
     const job = services.find(s => s.id === id);
     if (job?.regular_number) return setDeletingRegular(job);
-    const msg = al
-      ? 'Jeni i sigurt që dëshironi ta fshini këtë punë? Ky veprim nuk mund të zhbëhet.'
-      : 'Delete this job? This cannot be undone.';
+    const msg = L('Jeni i sigurt që dëshironi ta fshini këtë punë? Ky veprim nuk mund të zhbëhet.', 'Delete this job? This cannot be undone.', 'Supprimer cette intervention ? Cette action est irréversible.');
     if (!window.confirm(msg)) return;
 
     if (!isOnline) {
@@ -206,20 +214,20 @@ export default function Services() {
       const cache = JSON.parse(localStorage.getItem('sonic_services_cache') || '[]');
       localStorage.setItem('sonic_services_cache', JSON.stringify(cache.filter(s => s.id !== id)));
       addToQueue('services', 'DELETE', { id });
-      toast.info(al ? 'Offline: u fshi lokalisht, do të sinkronizohet më vonë.' : 'Offline: deleted locally, will sync later.');
+      toast.info(L('Offline: u fshi lokalisht, do të sinkronizohet më vonë.', 'Offline: deleted locally, will sync later.', 'Hors ligne : supprimée localement, sera synchronisée plus tard.'));
       return;
     }
     const { error } = await supabase.from('services').delete().eq('id', id);
-    if (error) return toast.error((al ? 'Gabim gjatë fshirjes: ' : 'Error deleting: ') + error.message);
-    toast.success(al ? 'Puna u fshi.' : 'Job deleted.');
+    if (error) return toast.error((L('Gabim gjatë fshirjes: ', 'Error deleting: ', 'Erreur lors de la suppression : ')) + error.message);
+    toast.success(L('Puna u fshi.', 'Job deleted.', 'Intervention supprimée.'));
     fetchData();
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!selectedCarId) return toast.error(al ? 'Ju lutem zgjidhni një veturë.' : 'Please select a vehicle.');
+    if (!selectedCarId) return toast.error(L('Ju lutem zgjidhni një veturë.', 'Please select a vehicle.', 'Veuillez sélectionner un véhicule.'));
     if (lineItems.length === 0 && newItem.description) {
-      return toast.error(al ? 'Klikoni "Shto" për të shtuar artikullin.' : 'Click "Add" to add the line item first.');
+      return toast.error(L('Klikoni "Shto" për të shtuar artikullin.', 'Click "Add" to add the line item first.', 'Cliquez sur « Ajouter » pour ajouter la ligne d’abord.'));
     }
     if (savingRef.current) return; // ignore double taps while a save is running
     savingRef.current = true;
@@ -231,14 +239,16 @@ export default function Services() {
         const { data: profile } = await supabase.from('profiles').select('workshop_id').eq('id', user.id).single();
         if (profile?.workshop_id) { workshopId = profile.workshop_id; localStorage.setItem('sonic_workshop_id', workshopId); }
       }
-      if (!workshopId) throw new Error(al ? 'Nuk u gjet ID e ofiçinës. Lidhuni me internet.' : 'Workshop ID not found. Please connect to the internet.');
+      if (!workshopId) throw new Error(L('Nuk u gjet ID e ofiçinës. Lidhuni me internet.', 'Workshop ID not found. Please connect to the internet.', 'Identifiant du garage introuvable. Connectez-vous à Internet.'));
 
-      const descTitle = lineItems.length > 0 ? lineItems[0].description : (al ? 'Shërbim i përgjithshëm' : 'General service');
+      const descTitle = lineItems.length > 0 ? lineItems[0].description : (L('Shërbim i përgjithshëm', 'General service', 'Entretien général'));
       const payload = {
         car_id: selectedCarId, workshop_id: workshopId, status: jobStatus,
         description: descTitle + (lineItems.length > 1 ? '…' : ''),
         cost: total, discount: Number(discount || 0),
         invoice_notes: invoiceNotes, service_date: serviceDate,
+        // New invoices follow the workshop's tax country; existing ones keep theirs
+        ...(editId ? {} : { tax_regime: taxRegimeFor(tax) }),
       };
       const selectedCar = cars.find(c => c.id === selectedCarId) || {};
       const carInfo = { make: selectedCar.make, model: selectedCar.model, plate: selectedCar.plate, clients: selectedCar.clients };
@@ -250,7 +260,7 @@ export default function Services() {
           const updated = cache.map(s => s.id === editId ? { ...s, ...payload, cars: carInfo } : s);
           setServices(updated);
           localStorage.setItem('sonic_services_cache', JSON.stringify(updated));
-          toast.info(al ? 'Offline: detajet u ruajtën. Ndryshimi i artikujve kërkon internet.' : 'Offline: details saved. Changing line items requires internet.');
+          toast.info(L('Offline: detajet u ruajtën. Ndryshimi i artikujve kërkon internet.', 'Offline: details saved. Changing line items requires internet.', 'Hors ligne : informations enregistrées. La modification des lignes nécessite Internet.'));
         } else {
           const newId = crypto.randomUUID();
           const full = { id: newId, ...payload };
@@ -274,7 +284,7 @@ export default function Services() {
           const optimistic = { ...full, cars: carInfo, service_items: lineItems, created_at: new Date().toISOString() };
           setServices([optimistic, ...cache]);
           localStorage.setItem('sonic_services_cache', JSON.stringify([optimistic, ...cache]));
-          toast.info(al ? 'Offline: puna u ruajt lokalisht dhe do të sinkronizohet.' : 'Offline: job saved locally and will sync.');
+          toast.info(L('Offline: puna u ruajt lokalisht dhe do të sinkronizohet.', 'Offline: job saved locally and will sync.', 'Hors ligne : intervention enregistrée localement, elle sera synchronisée.'));
         }
         handleCancel();
         return;
@@ -319,11 +329,11 @@ export default function Services() {
           await supabase.from('inventory').update({ quantity: it.quantity - Number(item.quantity) }).eq('id', item.inventory_id);
         }
       }
-      toast.success(editId ? (al ? 'Puna u përditësua.' : 'Job updated.') : (al ? 'Puna u ruajt.' : 'Job saved.'));
+      toast.success(editId ? (L('Puna u përditësua.', 'Job updated.', 'Intervention mise à jour.')) : (L('Puna u ruajt.', 'Job saved.', 'Intervention enregistrée.')));
       handleCancel();
       fetchData();
     } catch (error) {
-      toast.error((al ? 'Gabim gjatë ruajtjes: ' : 'Error saving job: ') + error.message);
+      toast.error((L('Gabim gjatë ruajtjes: ', 'Error saving job: ', 'Erreur lors de l’enregistrement de l’intervention : ')) + error.message);
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -352,7 +362,7 @@ export default function Services() {
   }, [services, search, timeFilter, statusFilter]);
 
   const editingRegular = editId ? services.find(s => s.id === editId && s.regular_number) : null;
-  const unitLabel = u => (al && u === 'pcs' ? 'copë' : al && u === 'hr' ? 'orë' : u);
+  const unitLabel = u => (u === 'pcs' ? L('copë', 'pcs', 'pce') : u === 'hr' ? L('orë', 'hr', 'h') : u);
 
   return (
     <div className="page">
@@ -376,7 +386,7 @@ export default function Services() {
           <div className="card-header">
             <h2 className="card-title flex items-center gap-2">
               <FileText size={16} className="text-gray-400" />
-              {editId ? (al ? 'Ndrysho punën' : 'Edit job') : (al ? 'Punë e re' : 'New job')}
+              {editId ? (L('Ndrysho punën', 'Edit job', 'Modifier l’intervention')) : (L('Punë e re', 'New job', 'Nouvelle intervention'))}
             </h2>
             <button type="button" onClick={handleCancel} className="btn-icon" aria-label="Close"><X size={16} /></button>
           </div>
@@ -384,32 +394,23 @@ export default function Services() {
           <div className="p-4 md:p-5 space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="md:col-span-2">
-                <label className="label">{al ? 'Vetura' : 'Vehicle'}</label>
-                <select className="input" value={selectedCarId} onChange={e => setSelectedCarId(e.target.value)}>
-                  <option value="">{al ? 'Zgjidh veturën…' : 'Select vehicle…'}</option>
-                  {cars.map(c => (
-                    <option key={c.id} value={c.id}>
-                      {c.plate} — {vehicleName(c.make, c.model)} · {c.clients?.full_name || (al ? 'Pa emër' : 'No owner')}
-                    </option>
-                  ))}
-                </select>
+                <label className="label">{L('Vetura', 'Vehicle', 'Véhicule')}</label>
+                <VehiclePicker cars={cars} value={selectedCarId} onChange={setSelectedCarId} autoFocus={!editId && !selectedCarId} />
               </div>
               <div>
-                <label className="label">{al ? 'Statusi' : 'Status'}</label>
+                <label className="label">{L('Statusi', 'Status', 'Statut')}</label>
                 <select className="input" value={jobStatus} onChange={e => setJobStatus(e.target.value)}>
-                  <option value="Pending">{al ? 'Në pritje' : 'Pending'}</option>
-                  <option value="In Progress">{al ? 'Në proces' : 'In progress'}</option>
-                  <option value="Completed">{al ? 'Përfunduar' : 'Completed'}</option>
+                  <option value="Pending">{L('Në pritje', 'Pending', 'En attente')}</option>
+                  <option value="In Progress">{L('Në proces', 'In progress', 'En cours')}</option>
+                  <option value="Completed">{L('Përfunduar', 'Completed', 'Terminé')}</option>
                 </select>
               </div>
               <div>
-                <label className="label">{al ? 'Data e shërbimit' : 'Service date'}</label>
+                <label className="label">{L('Data e shërbimit', 'Service date', 'Date de l’intervention')}</label>
                 <input type="date" className="input" value={serviceDate} onChange={e => setServiceDate(e.target.value)} />
                 {editingRegular && serviceDate && serviceDate.slice(0, 7) !== editingRegular.regular_period && (
                   <p className="mt-1 text-xs text-amber-700">
-                    {al
-                      ? `Kjo është fatura e rregullt ${editingRegular.regular_number}. Në muaj tjetër ajo merr numrin e radhës së atij muaji.`
-                      : `This is regular invoice ${editingRegular.regular_number}. In another month it gets that month's next number.`}
+                    {L(`Kjo është fatura e rregullt ${editingRegular.regular_number}. Në muaj tjetër ajo merr numrin e radhës së atij muaji.`, `This is regular invoice ${editingRegular.regular_number}. In another month it gets that month's next number.`, `Ceci est la facture numérotée ${editingRegular.regular_number}. Dans un autre mois, elle prendra le numéro suivant de ce mois.`)}
                   </p>
                 )}
               </div>
@@ -420,28 +421,28 @@ export default function Services() {
                 <table className="table min-w-[640px]">
                   <thead>
                     <tr>
-                      <th className="w-24">{al ? 'Lloji' : 'Type'}</th>
+                      <th className="w-24">{L('Lloji', 'Type', 'Type')}</th>
                       <th>{t.description}</th>
-                      <th className="text-right w-24">{al ? 'Sasia' : 'Qty'}</th>
-                      <th className="text-right w-28">{al ? 'Çmimi' : 'Unit price'}</th>
+                      <th className="text-right w-24">{L('Sasia', 'Qty', 'Qté')}</th>
+                      <th className="text-right w-28">{L('Çmimi', 'Unit price', 'Prix unitaire')}</th>
                       <th className="text-right w-28">{t.total}</th>
                       <th className="w-12"></th>
                     </tr>
                   </thead>
                   <tbody>
                     {lineItems.length === 0 && (
-                      <tr><td colSpan="6" className="text-center text-gray-400 !py-6">{al ? 'Nuk ka artikuj ende.' : 'No line items yet.'}</td></tr>
+                      <tr><td colSpan="6" className="text-center text-gray-400 !py-6">{L('Nuk ka artikuj ende.', 'No line items yet.', 'Aucune ligne pour l’instant.')}</td></tr>
                     )}
                     {lineItems.map((item, i) => (
                       <tr key={i}>
                         <td>
                           {item.category === 'labor'
-                            ? <span className="badge badge-gray"><Wrench size={11} /> {al ? 'Punë' : 'Labor'}</span>
-                            : <span className="badge badge-blue"><Package size={11} /> {al ? 'Pjesë' : 'Part'}</span>}
+                            ? <span className="badge badge-gray"><Wrench size={11} /> {L('Punë', 'Labor', 'Main-d’œuvre')}</span>
+                            : <span className="badge badge-blue"><Package size={11} /> {L('Pjesë', 'Part', 'Pièce')}</span>}
                         </td>
                         <td className="text-gray-900">
                           {item.description}
-                          {item.inventory_id && <span className="badge badge-green ml-2">{al ? 'Nga stoku' : 'From stock'}</span>}
+                          {item.inventory_id && <span className="badge badge-green ml-2">{L('Nga stoku', 'From stock', 'Du stock')}</span>}
                         </td>
                         <td className="text-right font-mono">{item.quantity} <span className="text-gray-400 text-xs">{unitLabel(item.unit)}</span></td>
                         <td className="text-right font-mono text-gray-600">{money(item.price)}</td>
@@ -456,10 +457,10 @@ export default function Services() {
               </div>
 
               <div className="bg-gray-50 border-t border-gray-200 p-3 flex flex-col md:flex-row md:flex-wrap gap-2 md:items-center">
-                <select className="input md:w-32" value={newItem.category}
+                <select className="input md:w-40" value={newItem.category}
                   onChange={e => setNewItem({ ...EMPTY_ITEM, category: e.target.value })}>
-                  <option value="labor">{al ? 'Punë dore' : 'Labor'}</option>
-                  <option value="part">{al ? 'Pjesë' : 'Part'}</option>
+                  <option value="labor">{L('Punë dore', 'Labor', 'Main-d’œuvre')}</option>
+                  <option value="part">{L('Pjesë', 'Part', 'Pièce')}</option>
                 </select>
 
                 {newItem.category === 'part' && (
@@ -467,59 +468,80 @@ export default function Services() {
                 )}
 
                 <input
-                  placeholder={newItem.category === 'labor' ? (al ? 'Përshkrimi i punës' : 'Work description') : (al ? 'Emri i pjesës' : 'Part name')}
+                  placeholder={newItem.category === 'labor' ? (L('Përshkrimi i punës', 'Work description', 'Description des travaux')) : (L('Emri i pjesës', 'Part name', 'Désignation de la pièce'))}
                   className="input md:flex-1 md:min-w-[180px]"
                   value={newItem.description}
                   onChange={e => setNewItem({ ...newItem, description: e.target.value, inventory_id: null })}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddLineItem(); } }}
                 />
                 <div className="flex gap-2">
-                  <input type="number" step="any" min="0.1" placeholder={al ? 'Sasia' : 'Qty'} className="input w-20 font-mono"
+                  <input type="number" step="any" min="0.1" placeholder={L('Sasia', 'Qty', 'Qté')} className="input w-20 font-mono"
                     value={newItem.quantity} onChange={e => setNewItem({ ...newItem, quantity: e.target.value })} />
                   <select className="input w-20" value={newItem.unit} onChange={e => setNewItem({ ...newItem, unit: e.target.value })}>
-                    <option value="pcs">{al ? 'copë' : 'pcs'}</option>
+                    <option value="pcs">{L('copë', 'pcs', 'pce')}</option>
                     <option value="L">L</option>
-                    <option value="hr">{al ? 'orë' : 'hr'}</option>
+                    <option value="hr">{L('orë', 'hr', 'h')}</option>
                   </select>
-                  <input type="number" step="0.01" min="0" placeholder={`${al ? 'Çmimi' : 'Price'} (${currency})`} className="input w-28 font-mono"
+                  <input type="number" step="0.01" min="0" placeholder={`${L('Çmimi', 'Price', 'Prix')}${french ? ' HT' : ''} (${currency})`} className="input w-28 font-mono"
                     value={newItem.price} onChange={e => setNewItem({ ...newItem, price: e.target.value })}
                     onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddLineItem(); } }} />
                 </div>
                 <button type="button" onClick={handleAddLineItem} className="btn btn-secondary">
-                  <Plus size={15} /> {al ? 'Shto' : 'Add'}
+                  <Plus size={15} /> {L('Shto', 'Add', 'Ajouter')}
                 </button>
               </div>
             </div>
 
             <div className="flex flex-col md:flex-row gap-5">
               <div className="flex-1">
-                <label className="label">{al ? 'Shënime në faturë' : 'Invoice notes'}</label>
+                <label className="label">{L('Shënime në faturë', 'Invoice notes', 'Remarques sur la facture')}</label>
                 <textarea rows="4" className="input"
-                  placeholder={al ? 'p.sh. Garanci 30 ditore për pjesët.' : 'e.g. 30-day warranty on parts.'}
+                  placeholder={L('p.sh. Garanci 30 ditore për pjesët.', 'e.g. 30-day warranty on parts.', 'ex. Pièces garanties 30 jours.')}
                   value={invoiceNotes} onChange={e => setInvoiceNotes(e.target.value)} />
               </div>
               <div className="w-full md:w-72 border border-gray-200 rounded-md divide-y divide-gray-200 self-start">
                 <div className="flex justify-between px-3 py-2.5 text-sm">
-                  <span className="text-gray-600">{al ? 'Nëntotali' : 'Subtotal'}</span>
+                  <span className="text-gray-600">{L('Nëntotali', 'Subtotal', 'Sous-total')}{french && ' HT'}</span>
                   <span className="font-mono">{money(subtotal)}</span>
                 </div>
                 <div className="flex justify-between items-center px-3 py-2 text-sm">
-                  <span className="text-gray-600">{al ? 'Zbritja' : 'Discount'}</span>
+                  <span className="text-gray-600">{L('Zbritja', 'Discount', 'Remise')}</span>
                   <input type="number" step="0.01" min="0" className="input h-8 w-28 text-right font-mono"
                     value={discount} onChange={e => setDiscount(e.target.value)} placeholder="0,00" />
                 </div>
-                <div className="flex justify-between items-center px-3 py-3 bg-gray-50">
-                  <span className="text-sm font-semibold text-gray-900">{al ? 'Totali' : 'Total due'}</span>
-                  <span className="text-lg font-semibold font-mono text-gray-900">{money(total)}</span>
-                </div>
+                {french ? (
+                  <>
+                    <div className="flex justify-between px-3 py-2 text-sm">
+                      <span className="text-gray-600">{L('Totali pa TVSH (HT)', 'Total excl. VAT (HT)', 'Total HT')}</span>
+                      <span className="font-mono">{money(frTotals.totalHT)}</span>
+                    </div>
+                    {jobRegime === 'FR_FRANCHISE' ? (
+                      <p className="px-3 py-2 text-xs text-gray-500">{L('Pa TVSH (franchise en base, neni 293 B i CGI)', 'No VAT (franchise en base, art. 293 B CGI)', 'TVA non applicable, art. 293 B du CGI')}</p>
+                    ) : frTotals.vat.map(v => (
+                      <div key={v.rate} className="flex justify-between px-3 py-2 text-sm">
+                        <span className="text-gray-600">TVA {v.rate}%</span>
+                        <span className="font-mono">{money(v.amount)}</span>
+                      </div>
+                    ))}
+                    <div className="flex justify-between items-center px-3 py-3 bg-gray-50">
+                      <span className="text-sm font-semibold text-gray-900">{jobRegime === 'FR_FRANCHISE' ? L('Totali për pagesë', 'Total due', 'Net à payer') : L('Totali me TVSH (TTC)', 'Total incl. VAT (TTC)', 'Total TTC')}</span>
+                      <span className="text-lg font-semibold font-mono text-gray-900">{money(frTotals.totalTTC)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between items-center px-3 py-3 bg-gray-50">
+                    <span className="text-sm font-semibold text-gray-900">{L('Totali', 'Total due', 'Total à payer')}</span>
+                    <span className="text-lg font-semibold font-mono text-gray-900">{money(total)}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
           <div className="px-4 md:px-5 py-3 border-t border-gray-200 bg-gray-50 flex flex-col-reverse sm:flex-row justify-end gap-2">
-            <button type="button" onClick={handleCancel} className="btn btn-secondary">{al ? 'Anulo' : 'Cancel'}</button>
+            <button type="button" onClick={handleCancel} className="btn btn-secondary">{L('Anulo', 'Cancel', 'Annuler')}</button>
             <button type="submit" disabled={saving} className="btn btn-primary">
-              <Check size={16} /> {saving ? (al ? 'Duke ruajtur…' : 'Saving…') : editId ? (al ? 'Përditëso' : 'Update job') : (al ? 'Ruaj punën' : 'Save job')}
+              <Check size={16} /> {saving ? (L('Duke ruajtur…', 'Saving…', 'Enregistrement…')) : editId ? (L('Përditëso', 'Update job', 'Mettre à jour')) : (L('Ruaj punën', 'Save job', 'Enregistrer l’intervention'))}
             </button>
           </div>
         </form>
@@ -531,20 +553,20 @@ export default function Services() {
           className="md:flex-1 md:max-w-md"
           value={search}
           onChange={setSearch}
-          placeholder={al ? 'Kërko: targa, vetura, klienti, shërbimi, nr. faturës…' : 'Search: plate, vehicle, client, service, invoice no.…'}
+          placeholder={L('Kërko: targa, vetura, klienti, shërbimi, nr. faturës…', 'Search: plate, vehicle, client, service, invoice no.…', 'Rechercher : immatriculation, véhicule, client, travaux, n° de facture…')}
         />
         <div className="flex gap-2">
           <select className="input md:w-40" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-            <option value="all">{al ? 'Të gjitha statuset' : 'All statuses'}</option>
-            <option value="Pending">{al ? 'Në pritje' : 'Pending'}</option>
-            <option value="In Progress">{al ? 'Në proces' : 'In progress'}</option>
-            <option value="Completed">{al ? 'Përfunduar' : 'Completed'}</option>
+            <option value="all">{L('Të gjitha statuset', 'All statuses', 'Tous les statuts')}</option>
+            <option value="Pending">{L('Në pritje', 'Pending', 'En attente')}</option>
+            <option value="In Progress">{L('Në proces', 'In progress', 'En cours')}</option>
+            <option value="Completed">{L('Përfunduar', 'Completed', 'Terminé')}</option>
           </select>
           <select className="input md:w-36" value={timeFilter} onChange={e => setTimeFilter(e.target.value)}>
-            <option value="all">{al ? 'Çdo kohë' : 'All time'}</option>
-            <option value="today">{al ? 'Sot' : 'Today'}</option>
-            <option value="month">{al ? 'Ky muaj' : 'This month'}</option>
-            <option value="year">{al ? 'Ky vit' : 'This year'}</option>
+            <option value="all">{L('Çdo kohë', 'All time', 'Toutes les périodes')}</option>
+            <option value="today">{L('Sot', 'Today', 'Aujourd’hui')}</option>
+            <option value="month">{L('Ky muaj', 'This month', 'Ce mois-ci')}</option>
+            <option value="year">{L('Ky vit', 'This year', 'Cette année')}</option>
           </select>
         </div>
       </div>
@@ -553,19 +575,19 @@ export default function Services() {
         {loading ? <TableSkeleton rows={6} cols={5} /> : filteredServices.length === 0 ? (
           <EmptyState
             icon={Wrench}
-            title={search ? (al ? 'Asnjë rezultat' : 'No results') : (al ? 'Nuk ka punë' : 'No jobs found')}
-            description={search ? (al ? `Asgjë nuk përputhet me “${search}”.` : `Nothing matches “${search}”.`) : (al ? 'Provo një filtër tjetër ose krijo një punë të re.' : 'Try another filter or create a new job.')}
+            title={search ? (L('Asnjë rezultat', 'No results', 'Aucun résultat')) : (L('Nuk ka punë', 'No jobs found', 'Aucune intervention trouvée'))}
+            description={search ? (L(`Asgjë nuk përputhet me “${search}”.`, `Nothing matches “${search}”.`, `Aucun résultat pour « ${search} ».`)) : (L('Provo një filtër tjetër ose krijo një punë të re.', 'Try another filter or create a new job.', 'Essayez un autre filtre ou créez une nouvelle intervention.'))}
           />
         ) : (
           <div className="table-scroll">
             <table className="table min-w-[760px]">
               <thead>
                 <tr>
-                  <th>{al ? 'Data' : 'Date'}</th>
-                  <th>{al ? 'Vetura' : 'Vehicle'}</th>
-                  <th>{al ? 'Klienti' : 'Client'}</th>
-                  <th>{al ? 'Shërbimi' : 'Work'}</th>
-                  <th>{al ? 'Statusi' : 'Status'}</th>
+                  <th>{L('Data', 'Date', 'Date')}</th>
+                  <th>{L('Vetura', 'Vehicle', 'Véhicule')}</th>
+                  <th>{L('Klienti', 'Client', 'Client')}</th>
+                  <th>{L('Shërbimi', 'Work', 'Travaux')}</th>
+                  <th>{L('Statusi', 'Status', 'Statut')}</th>
                   <th className="text-right">{t.total}</th>
                   <th className="w-28"></th>
                 </tr>
@@ -589,8 +611,8 @@ export default function Services() {
                     <td onClick={e => e.stopPropagation()}>
                       <div className="flex justify-end gap-0.5">
                         <button onClick={() => navigate(`/services?edit=${s.id}`)} className="btn-icon" title={t.edit}><Pencil size={15} /></button>
-                        <button onClick={() => navigate(`/invoices/${s.id}`)} className="btn-icon" title={al ? 'Fatura' : 'Invoice'}><FileText size={15} /></button>
-                        <button onClick={() => handleDeleteService(s.id)} className="btn-icon-danger" title={al ? 'Fshi' : 'Delete'}><Trash2 size={15} /></button>
+                        <button onClick={() => navigate(`/invoices/${s.id}`)} className="btn-icon" title={L('Fatura', 'Invoice', 'Facture')}><FileText size={15} /></button>
+                        <button onClick={() => handleDeleteService(s.id)} className="btn-icon-danger" title={L('Fshi', 'Delete', 'Supprimer')}><Trash2 size={15} /></button>
                       </div>
                     </td>
                   </tr>
@@ -602,8 +624,8 @@ export default function Services() {
       </div>
       {!loading && services.length > 0 && (
         <p className="mt-2 text-xs text-gray-500">
-          {al ? `${filteredServices.length} nga ${services.length} punë` : `Showing ${filteredServices.length} of ${services.length} jobs`}
-          {filteredServices.length > 0 && ` · ${al ? 'Totali' : 'Total'} ${money(filteredServices.reduce((a, s) => a + (Number(s.cost) || 0), 0))}`}
+          {L(`${filteredServices.length} nga ${services.length} punë`, `Showing ${filteredServices.length} of ${services.length} jobs`, `${filteredServices.length} sur ${services.length} interventions`)}
+          {filteredServices.length > 0 && ` · ${L('Totali', 'Total', 'Total')} ${money(filteredServices.reduce((a, s) => a + (Number(s.cost) || 0), 0))}`}
         </p>
       )}
     </div>

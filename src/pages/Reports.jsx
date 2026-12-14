@@ -7,6 +7,7 @@ import { formatMoney, formatDate } from '../lib/format';
 import { vehicleName } from '../lib/vehicle';
 import { CalendarDays, Calendar, ChevronLeft, ChevronRight, TrendingUp, TrendingDown, DollarSign, Wrench, Receipt, PieChart as PieChartIcon, BarChart3 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { L } from '../lib/i18n';
 
 const COLORS = ['#2c5698', '#5e8bc9', '#8fb0dc', '#3a424e', '#6b7585', '#98a2b0', '#b45309', '#0f766e', '#cdd3db'];
 
@@ -25,7 +26,8 @@ export default function Reports() {
 
   const monthNamesAl = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"];
   const monthNamesEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const currentMonths = language === 'al' ? monthNamesAl : monthNamesEn;
+  const monthNamesFr = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+  const currentMonths = L(monthNamesAl, monthNamesEn, monthNamesFr);
 
   useEffect(() => { fetchData(); }, []);
 
@@ -150,7 +152,7 @@ export default function Reports() {
       const d = new Date(targetDate);
       d.setDate(d.getDate() - i);
       barChartData.push({ 
-         name: d.toLocaleDateString(language === 'al' ? 'sq-AL' : 'en-US', { weekday: 'short' }), 
+         name: d.toLocaleDateString(L('sq-AL', 'en-US', 'fr-FR'), { weekday: 'short' }), 
          dateStr: d.toDateString(),
          Revenue: 0, 
          Expenses: 0 
@@ -169,15 +171,15 @@ export default function Reports() {
   }
 
   const categoryTranslations = {
-    'Rent': language === 'al' ? 'Qiraja' : 'Rent',
-    'Electricity': language === 'al' ? 'Energjia Elektrike' : 'Electricity',
-    'Water': language === 'al' ? 'Uji' : 'Water',
-    'Wifi / Phone': language === 'al' ? 'Wifi / Telefoni' : 'Wifi / Phone',
-    'Tools & Equipment': language === 'al' ? 'Mjete & Pajisje' : 'Tools & Equipment',
-    'Food / Meals': language === 'al' ? 'Ushqim / Vakte' : 'Food / Meals',
-    'Marketing': language === 'al' ? 'Marketing' : 'Marketing',
-    'Maintenance': language === 'al' ? 'Mirëmbajtje' : 'Maintenance',
-    'Other': language === 'al' ? 'Tjetër' : 'Other'
+    'Rent': L('Qiraja', 'Rent', 'Loyer'),
+    'Electricity': L('Energjia Elektrike', 'Electricity', 'Électricité'),
+    'Water': L('Uji', 'Water', 'Eau'),
+    'Wifi / Phone': L('Wifi / Telefoni', 'Wifi / Phone', 'Wi-Fi / téléphone'),
+    'Tools & Equipment': L('Mjete & Pajisje', 'Tools & Equipment', 'Outillage et équipement'),
+    'Food / Meals': L('Ushqim / Vakte', 'Food / Meals', 'Repas'),
+    'Marketing': L('Marketing', 'Marketing', 'Marketing'),
+    'Maintenance': L('Mirëmbajtje', 'Maintenance', 'Entretien'),
+    'Other': L('Tjetër', 'Other', 'Autre')
   };
 
   return (
@@ -186,16 +188,16 @@ export default function Reports() {
       {/* HEADER & TOGGLE */}
       <div className="page-header">
         <div>
-          <h1 className="page-title">{language === 'al' ? 'Raportet financiare' : 'Financial reports'}</h1>
-          <p className="page-subtitle">{language === 'al' ? 'Pasqyrë e detajuar e të ardhurave dhe shpenzimeve' : 'Detailed overview of income and expenses'}</p>
+          <h1 className="page-title">{L('Raportet financiare', 'Financial reports', 'Rapports financiers')}</h1>
+          <p className="page-subtitle">{L('Pasqyrë e detajuar e të ardhurave dhe shpenzimeve', 'Detailed overview of income and expenses', 'Aperçu détaillé des recettes et des dépenses')}</p>
         </div>
         
         <div className="flex bg-gray-100 border border-gray-200 p-0.5 rounded-md w-full sm:w-auto justify-center">
           <button onClick={() => setViewMode('daily')} className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 h-8 px-3 md:px-4 rounded font-medium text-[13px] transition-colors ${viewMode === 'daily' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-            <CalendarDays size={15}/> <span>{language === 'al' ? 'Ditor' : 'Daily'}</span>
+            <CalendarDays size={15}/> <span>{L('Ditor', 'Daily', 'Journalier')}</span>
           </button>
           <button onClick={() => setViewMode('monthly')} className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 h-8 px-3 md:px-4 rounded font-medium text-[13px] transition-colors ${viewMode === 'monthly' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-            <Calendar size={15}/> <span>{language === 'al' ? 'Mujor' : 'Monthly'}</span>
+            <Calendar size={15}/> <span>{L('Mujor', 'Monthly', 'Mensuel')}</span>
           </button>
         </div>
       </div>
@@ -208,22 +210,22 @@ export default function Reports() {
           <button onClick={nextPeriod} className="btn btn-secondary px-2"><ChevronRight size={16}/></button>
         </div>
         <button onClick={goToday} className="btn btn-secondary w-full sm:w-auto">
-          {language === 'al' ? (viewMode === 'daily' ? 'Sot' : 'Ky Muaj') : (viewMode === 'daily' ? 'Today' : 'This Month')}
+          {viewMode === 'daily' ? L('Sot', 'Today', 'Aujourd’hui') : L('Ky Muaj', 'This Month', 'Ce mois-ci')}
         </button>
       </div>
 
       {/* STATS CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
         <div className="stat">
-          <p className="stat-label"><TrendingUp size={14} className="text-gray-400" /> {language === 'al' ? 'Të ardhurat' : 'Revenue'}</p>
+          <p className="stat-label"><TrendingUp size={14} className="text-gray-400" /> {L('Të ardhurat', 'Revenue', 'Chiffre d’affaires')}</p>
           <p className="stat-value">{formatMoney(totalRevenue, currency)}</p>
         </div>
         <div className="stat">
-          <p className="stat-label"><TrendingDown size={14} className="text-gray-400" /> {language === 'al' ? 'Shpenzimet' : 'Expenses'}</p>
+          <p className="stat-label"><TrendingDown size={14} className="text-gray-400" /> {L('Shpenzimet', 'Expenses', 'Dépenses')}</p>
           <p className="stat-value">{formatMoney(totalExpenses, currency)}</p>
         </div>
         <div className="stat bg-gray-50">
-          <p className="stat-label"><DollarSign size={14} className="text-gray-400" /> {language === 'al' ? 'Fitimi neto' : 'Net profit'}</p>
+          <p className="stat-label"><DollarSign size={14} className="text-gray-400" /> {L('Fitimi neto', 'Net profit', 'Bénéfice net')}</p>
           <p className={`stat-value ${netProfit < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatMoney(netProfit, currency)}</p>
         </div>
       </div>
@@ -236,8 +238,8 @@ export default function Reports() {
           <h2 className="card-title mb-4 flex items-center gap-2">
             <BarChart3 className="text-gray-400" size={16}/> 
             {viewMode === 'daily' 
-              ? (language === 'al' ? 'Ecuria (7 Ditët e Fundit)' : 'Last 7 days') 
-              : (language === 'al' ? 'Ecuria e Muajit' : 'This month by day')}
+              ? (L('Ecuria (7 Ditët e Fundit)', 'Last 7 days', '7 derniers jours')) 
+              : (L('Ecuria e Muajit', 'This month by day', 'Ce mois-ci par jour'))}
           </h2>
           <div className="h-64 md:h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -247,7 +249,7 @@ export default function Reports() {
                 <YAxis axisLine={false} tickLine={false} tick={{fill: '#6B7280', fontSize: 10}} width={64} tickFormatter={(value) => formatMoney(value, currency).replace(/,00(?=\s|$)/, '')} />
                 <Tooltip 
                   cursor={{fill: '#F3F4F6'}} 
-                  formatter={(value, name) => [formatMoney(value, currency), language === 'al' && name === 'Revenue' ? 'Të ardhurat' : language === 'al' && name === 'Expenses' ? 'Shpenzimet' : name]} 
+                  formatter={(value, name) => [formatMoney(value, currency), name === 'Revenue' ? L('Të ardhurat', 'Revenue', 'Chiffre d’affaires') : name === 'Expenses' ? L('Shpenzimet', 'Expenses', 'Dépenses') : name]} 
                 />
                 <Bar dataKey="Revenue" fill="#2c5698" radius={[2, 2, 0, 0]} maxBarSize={28} />
                 <Bar dataKey="Expenses" fill="#cdd3db" radius={[2, 2, 0, 0]} maxBarSize={28} />
@@ -260,12 +262,12 @@ export default function Reports() {
         <div className="card p-4 flex flex-col min-w-0">
           <h2 className="card-title mb-2 flex items-center gap-2">
             <PieChartIcon className="text-gray-400" size={16}/> 
-            {language === 'al' ? 'Ndarja e Shpenzimeve' : 'Expenses by category'}
+            {L('Ndarja e Shpenzimeve', 'Expenses by category', 'Dépenses par catégorie')}
           </h2>
           <div className="flex-1 min-h-[250px] w-full">
             {pieChartData.length === 0 ? (
               <div className="h-full flex items-center justify-center text-gray-400 italic text-sm">
-                {language === 'al' ? 'Nuk ka të dhëna.' : 'No data available.'}
+                {L('Nuk ka të dhëna.', 'No data available.', 'Aucune donnée disponible.')}
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -307,13 +309,13 @@ export default function Reports() {
           <div className="card-header">
             <div className="flex items-center gap-2">
               <Wrench className="text-gray-400" size={16}/>
-              <h2 className="card-title">{language === 'al' ? 'Punët e Përfunduara' : 'Completed jobs'}</h2>
+              <h2 className="card-title">{L('Punët e Përfunduara', 'Completed jobs', 'Interventions terminées')}</h2>
             </div>
             <span className="badge badge-gray font-mono">{filteredServices.length}</span>
           </div>
           <div className="divide-y divide-gray-100 max-h-[400px] overflow-y-auto">
-            {loading ? <p className="p-4 text-center text-gray-500">{language === 'al' ? 'Duke ngarkuar...' : 'Loading...'}</p> : 
-             filteredServices.length === 0 ? <p className="p-8 text-center text-gray-400 italic">{language === 'al' ? 'Nuk ka punë në këtë periudhë.' : 'No jobs in this period.'}</p> :
+            {loading ? <p className="p-4 text-center text-gray-500">{L('Duke ngarkuar...', 'Loading...', 'Chargement…')}</p> : 
+             filteredServices.length === 0 ? <p className="p-8 text-center text-gray-400 italic">{L('Nuk ka punë në këtë periudhë.', 'No jobs in this period.', 'Aucune intervention sur cette période.')}</p> :
              filteredServices.map(s => (
               <div key={s.id} className="px-4 py-3 flex justify-between items-center hover:bg-gray-50 transition-colors">
                 <div className="min-w-0 flex-1 pr-4">
@@ -331,13 +333,13 @@ export default function Reports() {
           <div className="card-header">
             <div className="flex items-center gap-2">
               <Receipt className="text-gray-400" size={16}/>
-              <h2 className="card-title">{language === 'al' ? 'Lista e Shpenzimeve' : 'Expenses'}</h2>
+              <h2 className="card-title">{L('Lista e Shpenzimeve', 'Expenses', 'Dépenses')}</h2>
             </div>
             <span className="badge badge-gray font-mono">{filteredExpenses.length}</span>
           </div>
           <div className="divide-y divide-gray-100 max-h-[400px] overflow-y-auto">
-            {loading ? <p className="p-4 text-center text-gray-500">{language === 'al' ? 'Duke ngarkuar...' : 'Loading...'}</p> : 
-             filteredExpenses.length === 0 ? <p className="p-8 text-center text-gray-400 italic">{language === 'al' ? 'Nuk ka shpenzime në këtë periudhë.' : 'No expenses in this period.'}</p> :
+            {loading ? <p className="p-4 text-center text-gray-500">{L('Duke ngarkuar...', 'Loading...', 'Chargement…')}</p> : 
+             filteredExpenses.length === 0 ? <p className="p-8 text-center text-gray-400 italic">{L('Nuk ka shpenzime në këtë periudhë.', 'No expenses in this period.', 'Aucune dépense sur cette période.')}</p> :
              filteredExpenses.map(e => (
               <div key={e.id} className="px-4 py-3 flex justify-between items-center hover:bg-gray-50 transition-colors">
                 <div className="min-w-0 flex-1 pr-4">

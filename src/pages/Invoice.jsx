@@ -10,6 +10,9 @@ import { useToast } from '../components/ui';
 import { formatMoney, formatDate, invoiceNumber } from '../lib/format';
 import { vehicleName } from '../lib/vehicle';
 import { fileName, usePrintTitle } from '../lib/print';
+import { L } from '../lib/i18n';
+import { isFrenchRegime, frenchTotals } from '../lib/tax';
+import FrenchInvoice from '../components/FrenchInvoice';
 
 export default function Invoice() {
   const { id } = useParams();
@@ -48,7 +51,7 @@ export default function Invoice() {
           setCurrency(parsedData.workshops?.currency || '€');
           setVatRate(Number(parsedData.workshops?.vat_rate || 0));
         } else {
-          toast.error(language === 'al' ? 'Jeni offline dhe kjo faturë nuk është ruajtur ende në pajisje.' : "You are offline and this invoice hasn't been cached yet.");
+          toast.error(L('Jeni offline dhe kjo faturë nuk është ruajtur ende në pajisje.', "You are offline and this invoice hasn't been cached yet.", "Vous êtes hors ligne et cette facture n’est pas encore enregistrée sur l’appareil."));
         }
         setLoading(false);
         return;
@@ -65,7 +68,7 @@ export default function Invoice() {
 
           const { data, error } = await supabase
             .from('services')
-            .select(`*, workshops ( * ), cars ( make, model, year, plate, clients ( * ) ), service_items ( description, category, price, quantity, unit )`)
+            .select(`*, workshops ( * ), cars ( make, model, year, plate, vin, clients ( * ) ), service_items ( description, category, price, quantity, unit )`)
             .eq('id', id).single();
 
           if (!error && data) {
@@ -84,8 +87,8 @@ export default function Invoice() {
 
   // PDF file name starts with the client, so saved invoices are easy to find
   usePrintTitle(invoice && fileName(
-    invoice.cars?.clients?.full_name || (al ? 'Klient' : 'Client'),
-    `${al ? 'Fatura' : 'Invoice'} ${invoiceNumber(invoice).replace(/^#/, '')}`,
+    invoice.cars?.clients?.full_name || (L('Klient', 'Client', 'Client')),
+    `${L('Fatura', 'Invoice', 'Facture')} ${invoiceNumber(invoice).replace(/^#/, '')}`,
     invoice.cars?.plate,
     formatDate(invoice.service_date || invoice.created_at),
   ));
@@ -97,7 +100,7 @@ export default function Invoice() {
   );
   if (!invoice) return (
     <div className="page max-w-4xl">
-      <div className="card empty-state">{al ? 'Fatura nuk u gjet ose jeni offline.' : 'Invoice not found or you are offline.'}</div>
+      <div className="card empty-state">{L('Fatura nuk u gjet ose jeni offline.', 'Invoice not found or you are offline.', 'Facture introuvable ou vous êtes hors ligne.')}</div>
     </div>
   );
 
@@ -112,12 +115,15 @@ export default function Invoice() {
   const afterDiscount = subtotal - discount;
   const vatAmount = afterDiscount * (vatRate / 100);
   const total = afterDiscount + vatAmount;
+  // Invoices keep the tax rules they were created under (none = Kosovo layout, as before)
+  const regime = invoice.tax_regime || 'XK';
+  const french = isFrenchRegime(regime);
+  const frTotals = french ? frenchTotals(items, discount, regime) : null;
+  const amountDue = french ? frTotals.totalTTC : total;
 
   function sendWhatsApp() {
-    if (!client?.phone) return toast.error(al ? 'Ky klient nuk ka numër telefoni.' : 'This client has no phone number saved.');
-    const text = al
-      ? `Përshëndetje ${client.full_name}, vetura juaj (${vehicleName(car?.make, car?.model)} – ${car?.plate}) është gati. Fatura ${invoiceNumber(invoice)}: ${money(total)}. Faleminderit që zgjodhët ${shop?.name}!`
-      : `Hello ${client.full_name}, your vehicle (${vehicleName(car?.make, car?.model)} – ${car?.plate}) is ready. Invoice ${invoiceNumber(invoice)}: ${money(total)}. Thank you for choosing ${shop?.name}!`;
+    if (!client?.phone) return toast.error(L('Ky klient nuk ka numër telefoni.', 'This client has no phone number saved.', 'Ce client n’a pas de numéro de téléphone enregistré.'));
+    const text = L(`Përshëndetje ${client.full_name}, vetura juaj (${vehicleName(car?.make, car?.model)} – ${car?.plate}) është gati. Fatura ${invoiceNumber(invoice)}: ${money(amountDue)}. Faleminderit që zgjodhët ${shop?.name}!`, `Hello ${client.full_name}, your vehicle (${vehicleName(car?.make, car?.model)} – ${car?.plate}) is ready. Invoice ${invoiceNumber(invoice)}: ${money(amountDue)}. Thank you for choosing ${shop?.name}!`, `Bonjour ${client.full_name}, votre véhicule (${vehicleName(car?.make, car?.model)} – ${car?.plate}) est prêt. Facture ${invoiceNumber(invoice)} : ${money(amountDue)}. Merci d’avoir choisi ${shop?.name} !`);
     let phone = client.phone.replace(/\D/g, '');
     if (phone.startsWith('00')) phone = phone.slice(2);
     else if (phone.startsWith('0')) phone = '383' + phone.slice(1); // local Kosovo number
@@ -134,7 +140,7 @@ export default function Invoice() {
       const { data, error } = await supabase.from('services').update({ [field]: value }).eq('id', id)
         .select('is_regular_invoice, regular_number, regular_seq, regular_period').single();
       if (error) {
-        toast.error((al ? 'Gabim gjatë ruajtjes: ' : 'Error saving: ') + error.message);
+        toast.error((L('Gabim gjatë ruajtjes: ', 'Error saving: ', 'Erreur d’enregistrement : ')) + error.message);
         return false;
       }
       updated = { ...updated, ...data };
@@ -146,9 +152,7 @@ export default function Invoice() {
 
   async function toggleRegular() {
     if (regular && invoice.regular_number) return setDialog('normal');
-    if (!regular && !window.confirm(al
-      ? 'Kjo faturë do të marrë numrin e radhës së faturave të rregullta. Vazhdo?'
-      : 'This invoice will get the next regular invoice number. Continue?')) return;
+    if (!regular && !window.confirm(L('Kjo faturë do të marrë numrin e radhës së faturave të rregullta. Vazhdo?', 'This invoice will get the next regular invoice number. Continue?', 'Cette facture recevra le prochain numéro de facture numérotée. Continuer ?'))) return;
     const next = !regular;
     if (await saveField('is_regular_invoice', next)) setRegular(next);
   }
@@ -159,24 +163,24 @@ export default function Invoice() {
   }
 
   const PAYMENT_LABELS = {
-    cash: al ? 'Cash' : 'Cash',
-    bank: al ? 'Transfer bankar' : 'Bank transfer',
-    card: al ? 'Kartelë' : 'Card',
+    cash: L('Cash', 'Cash', 'Espèces'),
+    bank: L('Transfer bankar', 'Bank transfer', 'Virement bancaire'),
+    card: L('Kartelë', 'Card', 'Carte bancaire'),
   };
   const paymentLabel = PAYMENT_LABELS[paymentMethod] || paymentMethod;
 
   const buyerRows = [
     ...(client?.is_business ? [
-      [al ? 'Nr. fiskal' : 'Fiscal no.', client?.fiscal_number, true],
-      [al ? 'Nr. unik' : 'Unique no.', client?.unique_number, true],
-      [al ? 'Nr. TVSH' : 'VAT no.', client?.vat_number, true],
+      [L('Nr. fiskal', 'Fiscal no.', 'N° fiscal'), client?.fiscal_number, true],
+      [L('Nr. unik', 'Unique no.', 'N° unique'), client?.unique_number, true],
+      [L('Nr. TVSH', 'VAT no.', 'N° de TVA'), client?.vat_number, true],
     ] : []),
-    [al ? 'Adresa' : 'Address', client?.address],
-    [al ? 'Shteti' : 'Country', client?.country],
-    [al ? 'Telefoni' : 'Phone', client?.phone],
+    [L('Adresa', 'Address', 'Adresse'), client?.address],
+    [L('Shteti', 'Country', 'Pays'), client?.country],
+    [L('Telefoni', 'Phone', 'Téléphone'), client?.phone],
   ];
 
-  const unit = u => (al && (u === 'pcs' || !u) ? 'copë' : al && u === 'hr' ? 'orë' : u || 'pcs');
+  const unit = u => (u === 'pcs' || !u ? L('copë', 'pcs', 'pce') : u === 'hr' ? L('orë', 'hr', 'h') : u);
 
   return (
     <div className="page max-w-4xl print:p-0 print:max-w-none">
@@ -205,32 +209,37 @@ export default function Invoice() {
       )}
       <div className="mb-4 flex flex-col sm:flex-row justify-between gap-2 print:hidden">
         <button onClick={() => navigate(-1)} className="btn btn-ghost -ml-2 self-start">
-          <ArrowLeft size={16} /> {al ? 'Kthehu' : 'Back'}
+          <ArrowLeft size={16} /> {L('Kthehu', 'Back', 'Retour')}
         </button>
         <div className="flex flex-wrap gap-2">
           <button onClick={toggleRegular} className={`btn ${regular ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={regular}
-            title={al ? 'Faturë e rregullt me numrin fiskal dhe të dhënat e biznesit' : 'Regular invoice with fiscal number and business details'}>
-            <FileCheck2 size={16} /> {al ? 'Faturë e rregullt' : 'Regular invoice'}
+            title={L('Faturë e rregullt me numrin fiskal dhe të dhënat e biznesit', 'Regular invoice with fiscal number and business details', 'Facture numérotée avec numéro fiscal et coordonnées de l’entreprise')}>
+            <FileCheck2 size={16} /> {L('Faturë e rregullt', 'Regular invoice', 'Facture numérotée')}
           </button>
-          <select className="input !w-auto" value={paymentMethod} onChange={changePayment} aria-label={al ? 'Metoda e pagesës' : 'Payment method'}>
-            <option value="">{al ? 'Metoda e pagesës…' : 'Payment method…'}</option>
+          <select className="input !w-auto" value={paymentMethod} onChange={changePayment} aria-label={L('Metoda e pagesës', 'Payment method', 'Mode de paiement')}>
+            <option value="">{L('Metoda e pagesës…', 'Payment method…', 'Mode de paiement…')}</option>
             {Object.entries(PAYMENT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           {invoice.regular_number && (
             <>
-              <button onClick={() => setDialog('number')} className="btn btn-secondary" title={al ? 'Ndrysho numrin e faturës' : 'Change invoice number'}>
-                <Hash size={16} /> {al ? 'Ndrysho numrin' : 'Change number'}
+              <button onClick={() => setDialog('number')} className="btn btn-secondary" title={L('Ndrysho numrin e faturës', 'Change invoice number', 'Modifier le numéro de facture')}>
+                <Hash size={16} /> {L('Ndrysho numrin', 'Change number', 'Modifier le numéro')}
               </button>
-              <button onClick={() => setDialog('delete')} className="btn-icon-danger" title={al ? 'Fshi faturën' : 'Delete invoice'}>
+              <button onClick={() => setDialog('delete')} className="btn-icon-danger" title={L('Fshi faturën', 'Delete invoice', 'Supprimer la facture')}>
                 <Trash2 size={16} />
               </button>
             </>
           )}
           <button onClick={sendWhatsApp} className="btn btn-secondary"><MessageCircle size={16} /> WhatsApp</button>
-          <button onClick={() => window.print()} className="btn btn-primary"><Printer size={16} /> {al ? 'Printo / PDF' : 'Print / PDF'}</button>
+          <button onClick={() => window.print()} className="btn btn-primary"><Printer size={16} /> {L('Printo / PDF', 'Print / PDF', 'Imprimer / PDF')}</button>
         </div>
       </div>
 
+      {french ? (
+        <FrenchInvoice invoice={invoice} shop={shop} client={client} car={car} items={items} totals={frTotals} regime={regime}
+          money={money} unit={unit} paymentLabel={paymentLabel}
+          number={regular && !invoice.regular_number ? L('Numri jepet pas sinkronizimit', 'Number assigned after sync', 'Numéro attribué après synchronisation') : invoiceNumber(invoice)} />
+      ) : (
       <div className="bg-white border border-gray-200 rounded-lg p-6 md:p-10 print:border-0 print:rounded-none print:p-0">
         <div className="flex flex-col sm:flex-row justify-between items-start gap-6 pb-6 border-b border-gray-200">
           <div className="flex items-start gap-4">
@@ -243,22 +252,22 @@ export default function Invoice() {
                 <>
                   {shop?.website && <p className="text-sm text-gray-500">{shop.website}</p>}
                   {shop?.email && <p className="text-sm text-gray-500">{shop.email}</p>}
-                  {shop?.business_name && <p className="text-sm text-gray-500">{al ? 'Emri i biznesit' : 'Business name'}: {shop.business_name}</p>}
-                  {shop?.unique_number && <p className="text-sm text-gray-500">{al ? 'Nr. unik' : 'Unique no.'}: <span className="font-code">{shop.unique_number}</span></p>}
-                  {shop?.fiscal_number && <p className="text-sm text-gray-500">{al ? 'Nr. fiskal' : 'Fiscal no.'}: <span className="font-code">{shop.fiscal_number}</span></p>}
-                  {shop?.vat_number && <p className="text-sm text-gray-500">{al ? 'Nr. TVSH' : 'VAT no.'}: <span className="font-code">{shop.vat_number}</span></p>}
+                  {shop?.business_name && <p className="text-sm text-gray-500">{L('Emri i biznesit', 'Business name', 'Raison sociale')}: {shop.business_name}</p>}
+                  {shop?.unique_number && <p className="text-sm text-gray-500">{L('Nr. unik', 'Unique no.', 'N° unique')}: <span className="font-code">{shop.unique_number}</span></p>}
+                  {shop?.fiscal_number && <p className="text-sm text-gray-500">{L('Nr. fiskal', 'Fiscal no.', 'N° fiscal')}: <span className="font-code">{shop.fiscal_number}</span></p>}
+                  {shop?.vat_number && <p className="text-sm text-gray-500">{L('Nr. TVSH', 'VAT no.', 'N° de TVA')}: <span className="font-code">{shop.vat_number}</span></p>}
                 </>
               )}
             </div>
           </div>
           <div className="sm:text-right">
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{al ? 'Faturë' : 'Invoice'}</p>
-            {regular && <p className="text-xs uppercase tracking-wide text-gray-500">{al ? 'Faturë e rregullt' : 'Regular invoice'}</p>}
+            <p className="text-2xl font-semibold tracking-tight text-gray-900">{L('Faturë', 'Invoice', 'Facture')}</p>
+            {regular && <p className="text-xs uppercase tracking-wide text-gray-500">{L('Faturë e rregullt', 'Regular invoice', 'Facture numérotée')}</p>}
             <dl className="mt-2 grid grid-cols-[auto_auto] sm:justify-end gap-x-4 gap-y-0.5 text-sm">
-              <dt className="text-gray-500">{regular ? (al ? 'Fatura #' : 'Invoice #') : (al ? 'Numri' : 'Number')}</dt>
+              <dt className="text-gray-500">{regular ? (L('Fatura #', 'Invoice #', 'Facture n°')) : (L('Numri', 'Number', 'Numéro'))}</dt>
               <dd className="font-code text-gray-900">
                 {regular && !invoice.regular_number
-                  ? <span className="font-sans text-gray-500">{al ? 'Numri jepet pas sinkronizimit' : 'Number assigned after sync'}</span>
+                  ? <span className="font-sans text-gray-500">{L('Numri jepet pas sinkronizimit', 'Number assigned after sync', 'Numéro attribué après synchronisation')}</span>
                   : invoiceNumber(invoice)}
               </dd>
               <dt className="text-gray-500">{t.date}</dt>
@@ -269,7 +278,7 @@ export default function Invoice() {
 
         <div className="grid grid-cols-2 gap-6 py-6 keep-cols">
           <div>
-            <p className="section-label">{regular ? (al ? 'Blerësi' : 'Buyer') : (al ? 'Faturuar për' : 'Billed to')}</p>
+            <p className="section-label">{regular ? (L('Blerësi', 'Buyer', 'Acheteur')) : (L('Faturuar për', 'Billed to', 'Facturé à'))}</p>
             <p className="font-medium text-gray-900">{client?.full_name || '—'}</p>
             {regular ? (
               <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
@@ -288,9 +297,9 @@ export default function Invoice() {
             )}
           </div>
           <div>
-            <p className="section-label">{al ? 'Vetura' : 'Vehicle'}</p>
+            <p className="section-label">{L('Vetura', 'Vehicle', 'Véhicule')}</p>
             <p className="font-medium text-gray-900">{vehicleName(car?.make, car?.model)}{car?.year ? ` (${car.year})` : ''}</p>
-            <p className="text-sm text-gray-600">{al ? 'Targa' : 'Plate'}: <span className="font-code">{car?.plate}</span></p>
+            <p className="text-sm text-gray-600">{L('Targa', 'Plate', 'Immatriculation')}: <span className="font-code">{car?.plate}</span></p>
           </div>
         </div>
 
@@ -298,9 +307,9 @@ export default function Invoice() {
           <thead>
             <tr>
               <th className="!bg-white">{t.description}</th>
-              {regular && <th className="!bg-white">{al ? 'Njësia' : 'Unit'}</th>}
-              <th className="!bg-white text-right">{al ? 'Sasia' : 'Qty'}</th>
-              <th className="!bg-white text-right">{al ? 'Çmimi' : 'Unit price'}</th>
+              {regular && <th className="!bg-white">{L('Njësia', 'Unit', 'Unité')}</th>}
+              <th className="!bg-white text-right">{L('Sasia', 'Qty', 'Qté')}</th>
+              <th className="!bg-white text-right">{L('Çmimi', 'Unit price', 'Prix unitaire')}</th>
               <th className="!bg-white text-right">{t.total}</th>
             </tr>
           </thead>
@@ -323,32 +332,33 @@ export default function Invoice() {
 
         <div className="flex flex-col-reverse md:flex-row justify-between items-start gap-6 pt-6">
           <div className="flex-1 text-sm text-gray-600 max-w-md">
-            <p className="section-label">{al ? 'Shënime' : 'Notes'}</p>
-            <p className="whitespace-pre-wrap">{invoice.invoice_notes || (al ? 'Faleminderit që zgjodhët shërbimin tonë!' : 'Thank you for your business!')}</p>
+            <p className="section-label">{L('Shënime', 'Notes', 'Remarques')}</p>
+            <p className="whitespace-pre-wrap">{invoice.invoice_notes || (L('Faleminderit që zgjodhët shërbimin tonë!', 'Thank you for your business!', 'Merci de votre confiance !'))}</p>
             {paymentLabel && (
-              <p className="mt-4"><span className="text-gray-500">{al ? 'Metoda e pagesës' : 'Payment method'}:</span> <span className="text-gray-900">{paymentLabel}</span></p>
+              <p className="mt-4"><span className="text-gray-500">{L('Metoda e pagesës', 'Payment method', 'Mode de paiement')}:</span> <span className="text-gray-900">{paymentLabel}</span></p>
             )}
             {regular && (shop?.bank_name || shop?.bank_account) && (
               <div className="mt-4">
-                <p className="section-label">{al ? 'Detajet e llogarisë' : 'Bank details'}</p>
-                {shop.bank_name && <p>{al ? 'Emri i bankës' : 'Bank'}: <span className="text-gray-900">{shop.bank_name}</span></p>}
-                {shop.bank_account_name && <p>{al ? 'Emri i llogarisë' : 'Account name'}: <span className="text-gray-900">{shop.bank_account_name}</span></p>}
-                {shop.bank_account && <p>{al ? 'Llogaria' : 'Account'}: <span className="font-code text-gray-900">{shop.bank_account}</span></p>}
+                <p className="section-label">{L('Detajet e llogarisë', 'Bank details', 'Coordonnées bancaires')}</p>
+                {shop.bank_name && <p>{L('Emri i bankës', 'Bank', 'Banque')}: <span className="text-gray-900">{shop.bank_name}</span></p>}
+                {shop.bank_account_name && <p>{L('Emri i llogarisë', 'Account name', 'Titulaire du compte')}: <span className="text-gray-900">{shop.bank_account_name}</span></p>}
+                {shop.bank_account && <p>{L('Llogaria', 'Account', 'Compte (IBAN)')}: <span className="font-code text-gray-900">{shop.bank_account}</span></p>}
               </div>
             )}
           </div>
 
           <dl className="w-full md:w-72 text-sm">
-            <div className="flex justify-between py-1.5"><dt className="text-gray-600">{al ? 'Nëntotali' : 'Subtotal'}</dt><dd className="font-mono">{money(subtotal)}</dd></div>
-            {discount > 0 && <div className="flex justify-between py-1.5"><dt className="text-gray-600">{al ? 'Zbritja' : 'Discount'}</dt><dd className="font-mono">−{money(discount)}</dd></div>}
-            {vatRate > 0 && <div className="flex justify-between py-1.5"><dt className="text-gray-600">{al ? 'TVSH' : 'VAT'} ({vatRate}%)</dt><dd className="font-mono">{money(vatAmount)}</dd></div>}
+            <div className="flex justify-between py-1.5"><dt className="text-gray-600">{L('Nëntotali', 'Subtotal', 'Sous-total')}</dt><dd className="font-mono">{money(subtotal)}</dd></div>
+            {discount > 0 && <div className="flex justify-between py-1.5"><dt className="text-gray-600">{L('Zbritja', 'Discount', 'Remise')}</dt><dd className="font-mono">−{money(discount)}</dd></div>}
+            {vatRate > 0 && <div className="flex justify-between py-1.5"><dt className="text-gray-600">{L('TVSH', 'VAT', 'TVA')} ({vatRate}%)</dt><dd className="font-mono">{money(vatAmount)}</dd></div>}
             <div className="flex justify-between items-baseline mt-2 pt-3 border-t-2 border-gray-900">
-              <dt className="font-semibold text-gray-900">{al ? 'Totali për pagesë' : 'Total due'}</dt>
+              <dt className="font-semibold text-gray-900">{L('Totali për pagesë', 'Total due', 'Total à payer')}</dt>
               <dd className="font-mono text-lg font-semibold text-gray-900">{money(total)}</dd>
             </div>
           </dl>
         </div>
       </div>
+      )}
     </div>
   );
 }

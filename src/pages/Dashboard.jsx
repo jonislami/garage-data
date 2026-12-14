@@ -9,10 +9,12 @@ import { translations } from '../translations';
 import { PageHeader, StatusBadge, EmptyState, TableSkeleton } from '../components/ui';
 import { formatMoney, formatDate, todayISO, rowDate } from '../lib/format';
 import { vehicleName } from '../lib/vehicle';
+import { L } from '../lib/i18n';
 
 const MONTHS = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   al: ['Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer', 'Kor', 'Gus', 'Sht', 'Tet', 'Nën', 'Dhj'],
+  fr: ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'],
 };
 
 export default function Dashboard() {
@@ -83,7 +85,7 @@ export default function Dashboard() {
         const last6 = [];
         for (let i = 5; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-          last6.push({ name: MONTHS[al ? 'al' : 'en'][d.getMonth()], revenue: 0, expenses: 0, m: d.getMonth(), y: d.getFullYear() });
+          last6.push({ name: L(MONTHS.al, MONTHS.en, MONTHS.fr)[d.getMonth()], revenue: 0, expenses: 0, m: d.getMonth(), y: d.getFullYear() });
         }
         const bucket = d => d && last6.find(x => x.m === d.getMonth() && x.y === d.getFullYear());
 
@@ -139,10 +141,10 @@ export default function Dashboard() {
   const hasChartData = chartData.some(m => m.revenue > 0 || m.expenses > 0);
 
   const tiles = [
-    { label: t.revenue, value: money(stats.revenueToday), icon: TrendingUp, hint: al ? `${stats.jobsToday} punë të përfunduara sot` : `${stats.jobsToday} completed job${stats.jobsToday === 1 ? '' : 's'} today`, to: '/services' },
-    { label: t.expenses_caps, value: money(stats.expensesToday), icon: TrendingDown, hint: al ? 'Shpenzimet e sotme' : 'Logged today', to: '/expenses' },
-    { label: t.pending_jobs, value: stats.pendingJobs, icon: Clock, hint: al ? 'Në pritje ose në proces' : 'Pending or in progress', to: '/services' },
-    { label: t.total_cars, value: stats.carCount, icon: Car, hint: al ? `${stats.clientCount} klientë` : `${stats.clientCount} clients`, to: '/cars' },
+    { label: t.revenue, value: money(stats.revenueToday), icon: TrendingUp, hint: L(`${stats.jobsToday} punë të përfunduara sot`, `${stats.jobsToday} completed job${stats.jobsToday === 1 ? '' : 's'} today`, `${stats.jobsToday} intervention${stats.jobsToday === 1 ? '' : 's'} terminée${stats.jobsToday === 1 ? '' : 's'} aujourd’hui`), to: '/services' },
+    { label: t.expenses_caps, value: money(stats.expensesToday), icon: TrendingDown, hint: L('Shpenzimet e sotme', 'Logged today', 'Enregistré aujourd’hui'), to: '/expenses' },
+    { label: t.pending_jobs, value: stats.pendingJobs, icon: Clock, hint: L('Në pritje ose në proces', 'Pending or in progress', 'En attente ou en cours'), to: '/services' },
+    { label: t.total_cars, value: stats.carCount, icon: Car, hint: L(`${stats.clientCount} klientë`, `${stats.clientCount} clients`, `${stats.clientCount} clients`), to: '/clients' },
   ];
 
   return (
@@ -168,15 +170,15 @@ export default function Dashboard() {
       <div className="card mb-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 keep-cols">
           <div className="p-4">
-            <p className="stat-label">{al ? 'Të ardhurat bruto' : 'Gross revenue'}</p>
+            <p className="stat-label">{L('Të ardhurat bruto', 'Gross revenue', 'Chiffre d’affaires brut')}</p>
             <p className="stat-value text-xl">{money(stats.revenueMonth)}</p>
           </div>
           <div className="p-4 !border-t-0 lg:!border-t-0">
-            <p className="stat-label">{al ? 'Kostoja e pjesëve' : 'Parts cost'}</p>
+            <p className="stat-label">{L('Kostoja e pjesëve', 'Parts cost', 'Coût des pièces')}</p>
             <p className="stat-value text-xl text-gray-700">{money(stats.partsCostMonth)}</p>
           </div>
           <div className="p-4">
-            <p className="stat-label">{al ? 'Shpenzimet' : 'Shop expenses'}</p>
+            <p className="stat-label">{L('Shpenzimet', 'Shop expenses', 'Frais de l’atelier')}</p>
             <p className="stat-value text-xl text-gray-700">{money(stats.expensesMonth)}</p>
           </div>
           <div className="p-4 bg-gray-50/80">
@@ -195,7 +197,7 @@ export default function Dashboard() {
           <div className="p-4 h-72">
             {!loading && !hasChartData ? (
               <div className="h-full flex items-center justify-center text-sm text-gray-400">
-                {al ? 'Ende nuk ka të dhëna për këtë periudhë.' : 'No data for this period yet.'}
+                {L('Ende nuk ka të dhëna për këtë periudhë.', 'No data for this period yet.', 'Pas encore de données pour cette période.')}
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -210,8 +212,8 @@ export default function Dashboard() {
                     formatter={(v, name) => [money(v), name]}
                   />
                   <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-                  <Bar name={al ? 'Të ardhurat' : 'Revenue'} dataKey="revenue" fill="#2c5698" radius={[2, 2, 0, 0]} maxBarSize={28} />
-                  <Bar name={al ? 'Shpenzimet' : 'Expenses'} dataKey="expenses" fill="#cdd3db" radius={[2, 2, 0, 0]} maxBarSize={28} />
+                  <Bar name={L('Të ardhurat', 'Revenue', 'Chiffre d’affaires')} dataKey="revenue" fill="#2c5698" radius={[2, 2, 0, 0]} maxBarSize={28} />
+                  <Bar name={L('Shpenzimet', 'Expenses', 'Dépenses')} dataKey="expenses" fill="#cdd3db" radius={[2, 2, 0, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -222,11 +224,11 @@ export default function Dashboard() {
           <div className="card-header">
             <h2 className="card-title">{t.recent_jobs}</h2>
             <Link to="/services" className="text-xs font-medium text-blue-700 hover:underline flex items-center gap-1">
-              {al ? 'Shiko të gjitha' : 'View all'} <ArrowRight size={12} />
+              {L('Shiko të gjitha', 'View all', 'Tout voir')} <ArrowRight size={12} />
             </Link>
           </div>
           {loading ? <TableSkeleton rows={5} cols={3} /> : recentJobs.length === 0 ? (
-            <EmptyState icon={Wrench} title={al ? 'Nuk ka punë ende' : 'No jobs yet'} description={al ? 'Punët e reja do të shfaqen këtu.' : 'New jobs will show up here.'} />
+            <EmptyState icon={Wrench} title={L('Nuk ka punë ende', 'No jobs yet', 'Aucune intervention')} description={L('Punët e reja do të shfaqen këtu.', 'New jobs will show up here.', 'Les nouvelles interventions apparaîtront ici.')} />
           ) : (
             <ul className="divide-y divide-gray-100">
               {recentJobs.map(job => (
@@ -238,7 +240,7 @@ export default function Dashboard() {
                         {job.cars?.plate && <span className="plate">{job.cars.plate}</span>}
                       </div>
                       <p className="text-xs text-gray-500 truncate mt-0.5">
-                        {job.cars?.clients?.full_name || (al ? 'Pa klient' : 'No client')} · {formatDate(job.service_date || job.created_at)}
+                        {job.cars?.clients?.full_name || (L('Pa klient', 'No client', 'Sans client'))} · {formatDate(job.service_date || job.created_at)}
                       </p>
                     </div>
                     <div className="text-right shrink-0 space-y-1">

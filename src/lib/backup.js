@@ -5,6 +5,7 @@
 // still exist (matched by id). Rows created after the backup are never deleted.
 
 import { supabase } from './supabase';
+import { L } from './i18n';
 
 export const BACKUP_FORMAT = 'garagedata-backup';
 export const BACKUP_VERSION = 1;
@@ -307,42 +308,42 @@ function toCSV(headers, rows) {
   return '﻿' + lines.join('\r\n');
 }
 
-export function exportCSV(kind, backup, al) {
+export function exportCSV(kind, backup) {
   const d = backup.data;
-  const L = (en, sq) => (al ? sq : en);
+  const T = (en, sq, fr) => L(sq, en, fr);
   const carsById = Object.fromEntries((d.cars || []).map(c => [c.id, c]));
   const clientsById = Object.fromEntries((d.clients || []).map(c => [c.id, c]));
   let headers, rows;
 
   if (kind === 'inventory') {
     headers = [
-      { label: L('Part number', 'Nr. pjesës'), get: 'part_number' },
-      { label: L('Part name', 'Emri'), get: 'part_name' },
-      { label: L('Quantity', 'Sasia'), get: 'quantity' },
-      { label: L('Cost price', 'Kosto'), get: 'cost_price' },
-      { label: L('Sell price', 'Çmimi'), get: 'unit_price' },
+      { label: T('Part number', 'Nr. pjesës', 'Référence'), get: 'part_number' },
+      { label: T('Part name', 'Emri', 'Désignation'), get: 'part_name' },
+      { label: T('Quantity', 'Sasia', 'Quantité'), get: 'quantity' },
+      { label: T('Cost price', 'Kosto', 'Prix d’achat'), get: 'cost_price' },
+      { label: T('Sell price', 'Çmimi', 'Prix de vente'), get: 'unit_price' },
     ];
     rows = d.inventory || [];
   } else if (kind === 'clients') {
     headers = [
-      { label: L('Name', 'Emri'), get: 'full_name' },
-      { label: L('Phone', 'Telefoni'), get: 'phone' },
+      { label: T('Name', 'Emri', 'Nom'), get: 'full_name' },
+      { label: T('Phone', 'Telefoni', 'Téléphone'), get: 'phone' },
       { label: 'Email', get: 'email' },
-      { label: L('Address', 'Adresa'), get: 'address' },
-      { label: L('Vehicles', 'Veturat'), get: c => (d.cars || []).filter(x => x.client_id === c.id).map(x => `${x.plate} ${x.make} ${x.model}`).join(' | ') },
+      { label: T('Address', 'Adresa', 'Adresse'), get: 'address' },
+      { label: T('Vehicles', 'Veturat', 'Véhicules'), get: c => (d.cars || []).filter(x => x.client_id === c.id).map(x => `${x.plate} ${x.make} ${x.model}`).join(' | ') },
     ];
     rows = d.clients || [];
   } else if (kind === 'invoices') {
     headers = [
-      { label: L('Invoice no.', 'Nr. faturës'), get: s => String(s.id).split('-')[0].toUpperCase() },
-      { label: L('Date', 'Data'), get: s => s.service_date || String(s.created_at || '').slice(0, 10) },
-      { label: L('Client', 'Klienti'), get: s => clientsById[carsById[s.car_id]?.client_id]?.full_name || '' },
-      { label: L('Plate', 'Targa'), get: s => carsById[s.car_id]?.plate || '' },
-      { label: L('Vehicle', 'Vetura'), get: s => `${carsById[s.car_id]?.make || ''} ${carsById[s.car_id]?.model || ''}`.trim() },
-      { label: L('Description', 'Përshkrimi'), get: 'description' },
-      { label: L('Status', 'Statusi'), get: 'status' },
-      { label: L('Discount', 'Zbritja'), get: 'discount' },
-      { label: L('Total', 'Totali'), get: 'cost' },
+      { label: T('Invoice no.', 'Nr. faturës', 'N° de facture'), get: s => String(s.id).split('-')[0].toUpperCase() },
+      { label: T('Date', 'Data', 'Date'), get: s => s.service_date || String(s.created_at || '').slice(0, 10) },
+      { label: T('Client', 'Klienti', 'Client'), get: s => clientsById[carsById[s.car_id]?.client_id]?.full_name || '' },
+      { label: T('Plate', 'Targa', 'Immatriculation'), get: s => carsById[s.car_id]?.plate || '' },
+      { label: T('Vehicle', 'Vetura', 'Véhicule'), get: s => `${carsById[s.car_id]?.make || ''} ${carsById[s.car_id]?.model || ''}`.trim() },
+      { label: T('Description', 'Përshkrimi', 'Description'), get: 'description' },
+      { label: T('Status', 'Statusi', 'Statut'), get: 'status' },
+      { label: T('Discount', 'Zbritja', 'Remise'), get: 'discount' },
+      { label: T('Total', 'Totali', 'Total'), get: 'cost' },
     ];
     rows = d.services || [];
   } else {

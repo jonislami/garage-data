@@ -8,7 +8,7 @@ import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
 import Clients from './pages/Clients';
 import Onboarding from './pages/Onboarding';
-import Cars from './pages/Cars'; 
+import ClientProfile from './pages/ClientProfile';
 import Services from './pages/Services';
 import Invoice from './pages/Invoice';
 import InvoicesList from './pages/InvoicesList';
@@ -29,6 +29,8 @@ import Maintenance from './pages/Maintenance';
 import VehicleQR from './pages/VehicleQR';
 
 import LandingPage from './pages/LandingPage';
+import { L } from './lib/i18n';
+import { rememberWorkshopTax } from './lib/tax';
 
 
 function MainApp() {
@@ -112,11 +114,12 @@ function MainApp() {
         
         const { data: shopData } = await supabase
           .from('workshops')
-          .select('is_active, trial_ends_at')
+          .select('is_active, trial_ends_at, tax_country, vat_franchise')
           .eq('id', profileData.workshop_id)
           .maybeSingle();
 
         if (shopData) {
+          rememberWorkshopTax(shopData); // tax country for invoices, also when offline later
           if (shopData.trial_ends_at) {
             setTrialEndDate(shopData.trial_ends_at);
           }
@@ -150,7 +153,7 @@ function MainApp() {
   if (loading) return (
     <div className="h-screen flex flex-col items-center justify-center gap-3 bg-gray-100">
       <div className="h-6 w-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
-      <p className="text-sm text-gray-500">{isAl ? 'Duke u ngarkuar…' : 'Loading…'}</p>
+      <p className="text-sm text-gray-500">{L('Duke u ngarkuar…', 'Loading…', 'Chargement…')}</p>
     </div>
   );
 
@@ -169,7 +172,7 @@ function MainApp() {
             onClick={() => setShowAuth(false)} 
             className="btn btn-secondary absolute top-6 left-6 z-50"
           >
-            &larr; {isAl ? 'Kthehu mbrapa' : 'Go back'}
+            &larr; {L('Kthehu mbrapa', 'Go back', 'Retour')}
           </button>
           <AuthForm />
         </div>
@@ -182,15 +185,13 @@ function MainApp() {
     <div className="h-screen flex flex-col items-center justify-center bg-gray-100 text-center p-6">
        <div className="h-14 w-14 mb-5 flex items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-600"><ShieldAlert size={28} /></div>
        <h1 className="text-2xl font-semibold text-gray-900 mb-2">
-         {isAl ? 'Llogaria është Pezulluar' : 'Account Suspended'}
+         {L('Llogaria është Pezulluar', 'Account Suspended', 'Compte suspendu')}
        </h1>
        <p className="text-gray-600 mb-8 max-w-md">
-         {isAl 
-           ? 'Koha juaj e provës ka përfunduar ose llogaria juaj është pezulluar përkohësisht. Ju lutemi kontaktoni mbështetjen për të rifituar aksesin.' 
-           : 'Your trial period has ended or your account has been temporarily paused. Please contact support to restore access.'}
+         {L('Koha juaj e provës ka përfunduar ose llogaria juaj është pezulluar përkohësisht. Ju lutemi kontaktoni mbështetjen për të rifituar aksesin.', 'Your trial period has ended or your account has been temporarily paused. Please contact support to restore access.', 'Votre période d’essai est terminée ou votre compte a été temporairement suspendu. Contactez le support pour rétablir l’accès.')}
        </p>
        <button onClick={() => supabase.auth.signOut()} className="btn btn-primary btn-lg">
-         {isAl ? 'Dil nga llogaria' : 'Log Out'}
+         {L('Dil nga llogaria', 'Log Out', 'Se déconnecter')}
        </button>
     </div>
   );
@@ -198,7 +199,7 @@ function MainApp() {
   if (hasWorkshop === null) return (
     <div className="h-screen flex flex-col items-center justify-center gap-3 bg-gray-100">
       <div className="h-6 w-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
-      <p className="text-sm text-gray-500">{isAl ? 'Duke u ngarkuar…' : 'Loading…'}</p>
+      <p className="text-sm text-gray-500">{L('Duke u ngarkuar…', 'Loading…', 'Chargement…')}</p>
     </div>
   );
 
@@ -212,15 +213,13 @@ function MainApp() {
           <div className="w-6"></div>
           
           <div className="flex-1 text-center">
-            {isAl 
-              ? `Llogaria juaj e provës skadon më ${formatDate(trialEndDate)}. Na kontaktoni për të aktivizuar abonimin.` 
-              : `Your trial expires on ${formatDate(trialEndDate)}. Contact us to activate your subscription.`}
+            {L(`Llogaria juaj e provës skadon më ${formatDate(trialEndDate)}. Na kontaktoni për të aktivizuar abonimin.`, `Your trial expires on ${formatDate(trialEndDate)}. Contact us to activate your subscription.`, `Votre essai expire le ${formatDate(trialEndDate)}. Contactez-nous pour activer votre abonnement.`)}
           </div>
           
           <button 
             onClick={() => setShowTrialBanner(false)} 
             className="p-1 rounded hover:bg-amber-100 transition-colors"
-            title={isAl ? "Mbyll" : "Close"}
+            title={L("Mbyll", "Close", "Fermer")}
           >
             <X size={18} strokeWidth={2.5} />
           </button>
@@ -233,7 +232,8 @@ function MainApp() {
           <Routes>
             <Route path="/" element={isAdmin ? <Navigate to="/admin" replace /> : <Dashboard />} />
             <Route path="/clients" element={<Clients />} />
-            <Route path="/cars" element={<Cars />} />
+            <Route path="/clients/:id" element={<ClientProfile />} />
+            <Route path="/cars" element={<Navigate to="/clients" replace />} />
             <Route path="/services" element={<Services />} />
             <Route path="/invoices/:id" element={<Invoice />} />
             <Route path="/invoices" element={<InvoicesList />} />
@@ -250,7 +250,7 @@ function MainApp() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <footer className="py-4 text-center text-xs text-gray-400 print:hidden">
-            {isAl ? 'Zhvilluar nga' : 'Developed by'}{' '}
+            {L('Zhvilluar nga', 'Developed by', 'Développé par')}{' '}
             <a href="https://stc-ks.com" target="_blank" rel="noopener noreferrer" className="hover:underline">stc-ks.com</a>
           </footer>
         </main>

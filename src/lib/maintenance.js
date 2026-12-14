@@ -1,21 +1,22 @@
 // Service items the mechanic can tick, with default intervals (editable per service).
 // `details: true` shows brand / type / quantity fields open by default.
 export const PRESET_ITEMS = [
-  { key: 'engine_oil', al: 'Vaji i motorit', en: 'Engine oil', km: 10000, months: 12, details: true },
-  { key: 'oil_filter', al: 'Filteri i vajit', en: 'Oil filter', km: 10000, months: 12 },
-  { key: 'air_filter', al: 'Filteri i ajrit', en: 'Air filter', km: 20000, months: 24 },
-  { key: 'cabin_filter', al: 'Filteri i kabinës', en: 'Cabin filter', km: 15000, months: 12 },
-  { key: 'fuel_filter', al: 'Filteri i karburantit', en: 'Fuel filter', km: 30000, months: 24 },
-  { key: 'brake_pads_front', al: 'Pllakat e frenave (para)', en: 'Brake pads (front)', km: 30000, months: null },
-  { key: 'brake_pads_rear', al: 'Pllakat e frenave (prapa)', en: 'Brake pads (rear)', km: 40000, months: null },
-  { key: 'brake_fluid', al: 'Lëngu i frenave', en: 'Brake fluid', km: null, months: 24, details: true },
-  { key: 'spark_plugs', al: 'Qirinjtë', en: 'Spark plugs', km: 40000, months: 48 },
-  { key: 'coolant', al: 'Antifrizi', en: 'Coolant', km: null, months: 48, details: true },
-  { key: 'gearbox_oil', al: 'Vaji i kutisë', en: 'Gearbox oil', km: 60000, months: 48, details: true },
-  { key: 'timing_belt', al: 'Rripi i distribucionit', en: 'Timing belt', km: 90000, months: 60 },
+  { key: 'engine_oil', al: 'Vaji i motorit', en: 'Engine oil', fr: 'Huile moteur', km: 10000, months: 12, details: true },
+  { key: 'oil_filter', al: 'Filteri i vajit', en: 'Oil filter', fr: 'Filtre à huile', km: 10000, months: 12 },
+  { key: 'air_filter', al: 'Filteri i ajrit', en: 'Air filter', fr: 'Filtre à air', km: 20000, months: 24 },
+  { key: 'cabin_filter', al: 'Filteri i kabinës', en: 'Cabin filter', fr: 'Filtre d’habitacle', km: 15000, months: 12 },
+  { key: 'fuel_filter', al: 'Filteri i karburantit', en: 'Fuel filter', fr: 'Filtre à carburant', km: 30000, months: 24 },
+  { key: 'brake_pads_front', al: 'Pllakat e frenave (para)', en: 'Brake pads (front)', fr: 'Plaquettes de frein (avant)', km: 30000, months: null },
+  { key: 'brake_pads_rear', al: 'Pllakat e frenave (prapa)', en: 'Brake pads (rear)', fr: 'Plaquettes de frein (arrière)', km: 40000, months: null },
+  { key: 'brake_fluid', al: 'Lëngu i frenave', en: 'Brake fluid', fr: 'Liquide de frein', km: null, months: 24, details: true },
+  { key: 'spark_plugs', al: 'Qirinjtë', en: 'Spark plugs', fr: 'Bougies d’allumage', km: 40000, months: 48 },
+  { key: 'coolant', al: 'Antifrizi', en: 'Coolant', fr: 'Liquide de refroidissement', km: null, months: 48, details: true },
+  { key: 'gearbox_oil', al: 'Vaji i kutisë', en: 'Gearbox oil', fr: 'Huile de boîte de vitesses', km: 60000, months: 48, details: true },
+  { key: 'timing_belt', al: 'Rripi i distribucionit', en: 'Timing belt', fr: 'Courroie de distribution', km: 90000, months: 60 },
 ];
 
-export const itemLabel = (preset, al) => (al ? preset.al : preset.en);
+// lang: 'al' | 'en' | 'fr'
+export const itemLabel = (preset, lang) => preset[lang] || preset.en;
 
 // Custom items get a stable key from their name so their history lines up across visits
 export function customKey(name) {
@@ -68,12 +69,12 @@ export const STATUS_STYLE = {
   none: 'bg-gray-50 text-gray-600 ring-gray-500/20',
 };
 
-export const statusLabel = (status, al) => ({
-  overdue: al ? 'I vonuar' : 'Overdue',
-  soon: al ? 'Së shpejti' : 'Due soon',
-  ok: al ? 'Në rregull' : 'OK',
-  none: al ? 'Pa afat' : 'No interval',
-}[status]);
+const STATUS_LABELS = {
+  al: { overdue: 'I vonuar', soon: 'Së shpejti', ok: 'Në rregull', none: 'Pa afat' },
+  en: { overdue: 'Overdue', soon: 'Due soon', ok: 'OK', none: 'No interval' },
+  fr: { overdue: 'En retard', soon: 'Bientôt dû', ok: 'OK', none: 'Sans échéance' },
+};
+export const statusLabel = (status, lang) => (STATUS_LABELS[lang] || STATUS_LABELS.en)[status];
 
 // Public QR link for a vehicle
 export const vehicleQrUrl = token => `${window.location.origin}/v/${token}`;
