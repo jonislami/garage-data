@@ -219,7 +219,7 @@ export default function Inventory() {
           <div className="p-4 md:p-5 grid grid-cols-1 md:grid-cols-6 gap-4">
             <div className="md:col-span-2">
               <label className="label">{L('Numri i pjesës (OEM / kodi)', 'Part number (OEM / SKU)', 'Référence (OEM / SKU)')}</label>
-              <input className="input font-code uppercase" placeholder="e.g. 06A115561B"
+              <input className="input font-code uppercase" placeholder={L('p.sh. 06A115561B', 'e.g. 06A115561B', 'ex. 06A115561B')}
                 value={formData.part_number} onChange={e => setFormData({ ...formData, part_number: e.target.value })} />
             </div>
             <div className="md:col-span-4">

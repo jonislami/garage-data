@@ -10,6 +10,7 @@ import { formatMoney, formatDate, invoiceNumber, matches, rowDate } from '../lib
 import { vehicleName } from '../lib/vehicle';
 import { DeleteRegularDialog } from '../components/RegularInvoiceDialogs';
 import { L } from '../lib/i18n';
+import { amountDue } from '../lib/tax';
 
 const TAB_KEY = 'sonic_invoices_tab';
 
@@ -123,7 +124,7 @@ export default function InvoicesList() {
     return { regular, normal: invoices.length - regular };
   }, [invoices]);
 
-  const sum = filtered.reduce((a, i) => a + (Number(i.cost) || 0), 0);
+  const sum = filtered.reduce((a, i) => a + amountDue(i), 0);
 
   return (
     <div className="page">
@@ -200,7 +201,7 @@ export default function InvoicesList() {
                       </div>
                     </td>
                     <td><StatusBadge status={inv.status} language={language} /></td>
-                    <td className="text-right font-mono font-medium text-gray-900 whitespace-nowrap">{money(inv.cost)}</td>
+                    <td className="text-right font-mono font-medium text-gray-900 whitespace-nowrap">{money(amountDue(inv))}</td>
                     <td onClick={e => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
                         <button onClick={() => navigate(`/invoices/${inv.id}`)} className="btn btn-secondary btn-sm">

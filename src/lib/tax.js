@@ -85,3 +85,10 @@ export function useWorkshopTax() {
 export function rememberWorkshopTax(tax) {
   localStorage.setItem(CACHE_KEY, JSON.stringify({ tax_country: tax.tax_country || 'XK', vat_franchise: !!tax.vat_franchise }));
 }
+
+// What the customer pays for a saved job: French invoices add TVA to the HT cost.
+// Kosovo invoices keep showing the cost as before.
+export function amountDue(service) {
+  const cost = Number(service?.cost) || 0;
+  return service?.tax_regime === 'FR' ? r2(cost * (1 + FR_RATE_BY_LINE.part / 100)) : cost;
+}

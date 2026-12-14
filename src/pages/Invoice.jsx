@@ -11,6 +11,8 @@ import { formatMoney, formatDate, invoiceNumber } from '../lib/format';
 import { vehicleName } from '../lib/vehicle';
 import { fileName, usePrintTitle } from '../lib/print';
 import { L } from '../lib/i18n';
+import { isFrenchRegime, frenchTotals } from '../lib/tax';
+import FrenchInvoice from '../components/FrenchInvoice';
 
 export default function Invoice() {
   const { id } = useParams();
@@ -66,7 +68,7 @@ export default function Invoice() {
 
           const { data, error } = await supabase
             .from('services')
-            .select(`*, workshops ( * ), cars ( make, model, year, plate, clients ( * ) ), service_items ( description, category, price, quantity, unit )`)
+            .select(`*, workshops ( * ), cars ( make, model, year, plate, vin, clients ( * ) ), service_items ( description, category, price, quantity, unit )`)
             .eq('id', id).single();
 
           if (!error && data) {
@@ -113,10 +115,15 @@ export default function Invoice() {
   const afterDiscount = subtotal - discount;
   const vatAmount = afterDiscount * (vatRate / 100);
   const total = afterDiscount + vatAmount;
+  // Invoices keep the tax rules they were created under (none = Kosovo layout, as before)
+  const regime = invoice.tax_regime || 'XK';
+  const french = isFrenchRegime(regime);
+  const frTotals = french ? frenchTotals(items, discount, regime) : null;
+  const amountDue = french ? frTotals.totalTTC : total;
 
   function sendWhatsApp() {
     if (!client?.phone) return toast.error(L('Ky klient nuk ka numër telefoni.', 'This client has no phone number saved.', 'Ce client n’a pas de numéro de téléphone enregistré.'));
-    const text = L(`Përshëndetje ${client.full_name}, vetura juaj (${vehicleName(car?.make, car?.model)} – ${car?.plate}) është gati. Fatura ${invoiceNumber(invoice)}: ${money(total)}. Faleminderit që zgjodhët ${shop?.name}!`, `Hello ${client.full_name}, your vehicle (${vehicleName(car?.make, car?.model)} – ${car?.plate}) is ready. Invoice ${invoiceNumber(invoice)}: ${money(total)}. Thank you for choosing ${shop?.name}!`, `Bonjour ${client.full_name}, votre véhicule (${vehicleName(car?.make, car?.model)} – ${car?.plate}) est prêt. Facture ${invoiceNumber(invoice)} : ${money(total)}. Merci d’avoir choisi ${shop?.name} !`);
+    const text = L(`Përshëndetje ${client.full_name}, vetura juaj (${vehicleName(car?.make, car?.model)} – ${car?.plate}) është gati. Fatura ${invoiceNumber(invoice)}: ${money(amountDue)}. Faleminderit që zgjodhët ${shop?.name}!`, `Hello ${client.full_name}, your vehicle (${vehicleName(car?.make, car?.model)} – ${car?.plate}) is ready. Invoice ${invoiceNumber(invoice)}: ${money(amountDue)}. Thank you for choosing ${shop?.name}!`, `Bonjour ${client.full_name}, votre véhicule (${vehicleName(car?.make, car?.model)} – ${car?.plate}) est prêt. Facture ${invoiceNumber(invoice)} : ${money(amountDue)}. Merci d’avoir choisi ${shop?.name} !`);
     let phone = client.phone.replace(/\D/g, '');
     if (phone.startsWith('00')) phone = phone.slice(2);
     else if (phone.startsWith('0')) phone = '383' + phone.slice(1); // local Kosovo number
@@ -228,6 +235,11 @@ export default function Invoice() {
         </div>
       </div>
 
+      {french ? (
+        <FrenchInvoice invoice={invoice} shop={shop} client={client} car={car} items={items} totals={frTotals} regime={regime}
+          money={money} unit={unit} paymentLabel={paymentLabel}
+          number={regular && !invoice.regular_number ? L('Numri jepet pas sinkronizimit', 'Number assigned after sync', 'Numéro attribué après synchronisation') : invoiceNumber(invoice)} />
+      ) : (
       <div className="bg-white border border-gray-200 rounded-lg p-6 md:p-10 print:border-0 print:rounded-none print:p-0">
         <div className="flex flex-col sm:flex-row justify-between items-start gap-6 pb-6 border-b border-gray-200">
           <div className="flex items-start gap-4">
@@ -346,6 +358,7 @@ export default function Invoice() {
           </dl>
         </div>
       </div>
+      )}
     </div>
   );
 }

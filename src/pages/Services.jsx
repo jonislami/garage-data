@@ -457,7 +457,7 @@ export default function Services() {
               </div>
 
               <div className="bg-gray-50 border-t border-gray-200 p-3 flex flex-col md:flex-row md:flex-wrap gap-2 md:items-center">
-                <select className="input md:w-32" value={newItem.category}
+                <select className="input md:w-40" value={newItem.category}
                   onChange={e => setNewItem({ ...EMPTY_ITEM, category: e.target.value })}>
                   <option value="labor">{L('Punë dore', 'Labor', 'Main-d’œuvre')}</option>
                   <option value="part">{L('Pjesë', 'Part', 'Pièce')}</option>

@@ -7,7 +7,7 @@ import { translations } from '../translations';
 import { useToast, EmptyState, CardSkeleton } from '../components/ui';
 import { vehicleName } from '../lib/vehicle';
 import { formatMoney, formatDate } from '../lib/format'; 
-import { L } from '../lib/i18n';
+import { L, currentLanguage } from '../lib/i18n';
 
 const CAR_DIAGRAMS = {
   'Sedan': '/Sedan.png',
@@ -16,11 +16,26 @@ const CAR_DIAGRAMS = {
   'Hatchback': 'Hatchback.png'
 };
 
+const bodyLabel = type => ({
+  'Sedan': L('Sedan', 'Sedan', 'Berline'),
+  'SUV': 'SUV',
+  'Pickup Truck': L('Pikap', 'Pickup Truck', 'Pick-up'),
+  'Hatchback': L('Hatchback', 'Hatchback', 'Compacte (hayon)'),
+}[type] || type);
+
 const DEFAULT_TEMPLATE = [
   { category: "FRENAT", items: ["Cilindër kryesor i frenave", "Cilindra të rrotave", "Disqe frenash", "JASTIKET E FRENAVE", "Kaliperë", "Tuba dhe gypa frenash"] },
   { category: "NËN KAPAK (UNDER HOOD)", items: ["Filtri i ajrit të motorit", "Nivelet e lëngjeve", "Rripat e motorit", "PER RRJEDHJE TE ULES NE MOTOR"] },
   { category: "PJESA E BRENDSHME (INTERIOR)", items: ["Dritat paralajmëruese në panel", "Ndriçimi i brendshëm", "Rregullatorët e sediljeve", "Rripat e sigurisë", "Tapetet e dyshemesë", "Xhamat dhe xhami i përparmë"] },
   { category: "PJESA E JASHTME", items: ["Amortizatorët", "Boria", "Dritat", "Fshirëset e xhamit", "Gjendja e karrocerisë", "Pasqyrat / Xhamat", "Profili dhe presioni i gomave", "Sistemi i shkarkimit (egzoz)"] }
+];
+
+// Default checklist for French-speaking workshops that have not saved their own yet
+const DEFAULT_TEMPLATE_FR = [
+  { category: "FREINAGE", items: ["Maître-cylindre", "Cylindres de roue", "Disques de frein", "Plaquettes de frein", "Étriers", "Flexibles et canalisations de frein"] },
+  { category: "SOUS LE CAPOT", items: ["Filtre à air moteur", "Niveaux des liquides", "Courroies moteur", "Fuites d’huile moteur"] },
+  { category: "HABITACLE", items: ["Voyants du tableau de bord", "Éclairage intérieur", "Réglages des sièges", "Ceintures de sécurité", "Tapis de sol", "Vitres et pare-brise"] },
+  { category: "EXTÉRIEUR", items: ["Amortisseurs", "Klaxon", "Éclairage", "Essuie-glaces", "État de la carrosserie", "Rétroviseurs / vitres", "Usure et pression des pneus", "Échappement"] }
 ];
 
 export default function Inspections() {
@@ -147,7 +162,7 @@ export default function Inspections() {
       setWorkshopId(profile.workshop_id);
       
       const { data: shopData } = await supabase.from('workshops').select('inspection_template').eq('id', profile.workshop_id).single();
-      const template = shopData?.inspection_template || DEFAULT_TEMPLATE;
+      const template = shopData?.inspection_template || (currentLanguage() === 'fr' ? DEFAULT_TEMPLATE_FR : DEFAULT_TEMPLATE);
       setInspectionTemplate(template);
       setEditingTemplate(JSON.parse(JSON.stringify(template))); 
 
@@ -396,7 +411,7 @@ export default function Inspections() {
               </div>
               <div className="md:col-span-2">
                 <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{L('Kilometrazhi', 'Odometer', 'Kilométrage')}</label>
-                <input className="w-full p-3 border rounded-lg outline-none" placeholder="e.g. 150,000 km" value={odometer} onChange={e => setOdometer(e.target.value)} />
+                <input className="w-full p-3 border rounded-lg outline-none" placeholder={L('p.sh. 150.000 km', 'e.g. 150,000 km', 'ex. 150 000 km')} value={odometer} onChange={e => setOdometer(e.target.value)} />
               </div>
             </div>
 
@@ -407,7 +422,7 @@ export default function Inspections() {
                  <div className="flex items-center gap-4 w-full md:w-auto">
                    <select className="flex-1 md:flex-none p-2 border border-gray-300 rounded text-sm outline-none bg-white font-bold text-gray-700" value={bodyType} onChange={handleBodyTypeChange}>
                      {Object.keys(CAR_DIAGRAMS).map(type => (
-                       <option key={type} value={type}>{type}</option>
+                       <option key={type} value={type}>{bodyLabel(type)}</option>
                      ))}
                    </select>
 
