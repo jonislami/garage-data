@@ -5,6 +5,8 @@ import { ClipboardCheck, Plus, X, Car, CheckCircle, AlertTriangle, XCircle, Sear
 import { useLanguage } from '../LanguageContext'; 
 import { translations } from '../translations';
 import { useToast, EmptyState, CardSkeleton } from '../components/ui';
+import VehiclePicker from '../components/VehiclePicker';
+import { normalize } from '../lib/format';
 import { vehicleName } from '../lib/vehicle';
 import { formatMoney, formatDate } from '../lib/format'; 
 import { L, currentLanguage } from '../lib/i18n';
@@ -57,6 +59,7 @@ export default function Inspections() {
   const [editItemState, setEditItemState] = useState({ catIdx: null, itemIdx: null, text: '' });
 
   const [selectedCarId, setSelectedCarId] = useState('');
+  const [listSearch, setListSearch] = useState('');
   const [advisor, setAdvisor] = useState('');
   const [technician, setTechnician] = useState('');
   const [odometer, setOdometer] = useState('');
@@ -172,7 +175,7 @@ export default function Inspections() {
       setInspections(inspData || []);
 
       const { data: carData } = await supabase.from('cars')
-        .select('id, make, model, plate, clients(full_name)').eq('workshop_id', profile.workshop_id).order('make');
+        .select('id, make, model, year, plate, vin, clients(full_name, phone)').eq('workshop_id', profile.workshop_id).order('plate');
       setCars(carData || []);
     }
     setLoading(false);
@@ -307,6 +310,13 @@ export default function Inspections() {
     } catch (error) { toast.error((L('Gabim gjatë ruajtjes: ', 'Error saving inspection: ', 'Erreur lors de l’enregistrement du contrôle : ')) + error.message); }
   }
 
+  // Every typed word must match the plate, owner, make, model or advisor/technician
+  const searchWords = normalize(listSearch).split(/\s+/).filter(Boolean);
+  const filteredInspections = searchWords.length === 0 ? inspections : inspections.filter(insp => {
+    const hay = normalize([insp.cars?.plate, insp.cars?.make, insp.cars?.model, insp.cars?.clients?.full_name, insp.advisor, insp.technician].join(' '));
+    return searchWords.every(w => hay.includes(w));
+  });
+
   return (
     <div className="page">
       <div className="page-header">
@@ -395,11 +405,7 @@ export default function Inspections() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 border-b pb-8">
               <div className="md:col-span-2">
                 <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{L('Vetura & Klienti', 'Vehicle & Client', 'Véhicule et client')}</label>
-                <select required className="w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                  value={selectedCarId} onChange={e => setSelectedCarId(e.target.value)}>
-                  <option value="">{L('-- Zgjidh Veturën --', '-- Choose Car --', '-- Choisir un véhicule --')}</option>
-                  {cars.map(c => <option key={c.id} value={c.id}>{c.clients?.full_name} - {c.make} {c.model} [{c.plate}]</option>)}
-                </select>
+                <VehiclePicker cars={cars} value={selectedCarId} onChange={setSelectedCarId} autoFocus={!editingId && !selectedCarId} />
               </div>
               <div>
                 <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{L('Këshilltari', 'Advisor', 'Conseiller')}</label>
@@ -545,6 +551,14 @@ export default function Inspections() {
         </div>
       )}
 
+      {!showForm && !showTemplateEditor && inspections.length > 0 && (
+        <div className="relative mb-4 max-w-md">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input className="input pl-9" value={listSearch} onChange={e => setListSearch(e.target.value)}
+            placeholder={L('Kërko sipas targës, klientit, markës...', 'Search by plate, client, make...', 'Rechercher par immatriculation, client, marque...')} />
+        </div>
+      )}
+
       {!showForm && !showTemplateEditor && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {!loading && inspections.length === 0 && (
@@ -554,7 +568,10 @@ export default function Inspections() {
                 description={L('Krijoni inspektimin e parë për një veturë.', 'Create the first inspection for a vehicle.', 'Créez le premier contrôle d’un véhicule.')} />
             </div>
           )}
-          {loading ? <CardSkeleton count={3} /> : inspections.map(insp => (
+          {!loading && inspections.length > 0 && filteredInspections.length === 0 && (
+            <p className="col-span-full text-sm text-gray-500">{L('Asnjë inspektim nuk u gjet.', 'No inspections found.', 'Aucun contrôle trouvé.')}</p>
+          )}
+          {loading ? <CardSkeleton count={3} /> : filteredInspections.map(insp => (
             <div key={insp.id} className="card hover:border-gray-300 transition-colors flex flex-col">
               <div className="p-5 flex-1">
                 <div className="flex justify-between items-start mb-4">
