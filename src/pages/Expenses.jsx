@@ -6,6 +6,7 @@ import { useLanguage } from '../LanguageContext';
 import { translations } from '../translations';
 import { PageHeader, SearchInput, EmptyState, TableSkeleton, useToast } from '../components/ui';
 import { formatMoney, formatDate, todayISO, rowDate, matches } from '../lib/format';
+import { L } from '../lib/i18n';
 
 const CATEGORIES = [
   'Rent', 'Electricity', 'Water', 'Wifi / Phone', 'Tools & Equipment', 'Food / Meals', 'Marketing', 'Maintenance', 'Other',
@@ -31,11 +32,15 @@ export default function Expenses() {
 
   const money = v => formatMoney(v, currency);
 
-  const catLabel = c => (al ? {
+  const catLabel = c => L({
     'Rent': 'Qiraja', 'Electricity': 'Energjia elektrike', 'Water': 'Uji', 'Wifi / Phone': 'Internet / telefon',
     'Tools & Equipment': 'Vegla & pajisje', 'Food / Meals': 'Ushqim', 'Marketing': 'Marketing',
     'Maintenance': 'Mirëmbajtje', 'Other': 'Tjetër',
-  }[c] : c) || c;
+  }, {}, {
+    'Rent': 'Loyer', 'Electricity': 'Électricité', 'Water': 'Eau', 'Wifi / Phone': 'Internet / téléphone',
+    'Tools & Equipment': 'Outillage et équipement', 'Food / Meals': 'Repas', 'Marketing': 'Marketing',
+    'Maintenance': 'Entretien des locaux', 'Other': 'Autre',
+  })[c] || c;
 
   useEffect(() => { fetchData(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
@@ -77,7 +82,7 @@ export default function Expenses() {
   async function handleSubmit(e) {
     e.preventDefault();
     if (!formData.amount || Number(formData.amount) <= 0) {
-      return toast.error(al ? 'Shënoni një shumë të vlefshme.' : 'Please enter a valid amount.');
+      return toast.error(L('Shënoni një shumë të vlefshme.', 'Please enter a valid amount.', 'Veuillez saisir un montant valide.'));
     }
     setSaving(true);
     try {
@@ -87,7 +92,7 @@ export default function Expenses() {
         const { data: profile } = await supabase.from('profiles').select('workshop_id').eq('id', user.id).single();
         if (profile?.workshop_id) { workshopId = profile.workshop_id; localStorage.setItem('sonic_workshop_id', workshopId); }
       }
-      if (!workshopId) throw new Error(al ? 'Nuk u gjet ID e ofiçinës. Lidhuni me internet.' : 'Workshop ID not found. Please connect to the internet.');
+      if (!workshopId) throw new Error(L('Nuk u gjet ID e ofiçinës. Lidhuni me internet.', 'Workshop ID not found. Please connect to the internet.', 'Identifiant du garage introuvable. Connectez-vous à Internet.'));
 
       const payload = { ...formData, amount: Number(formData.amount), workshop_id: workshopId };
 
@@ -97,25 +102,25 @@ export default function Expenses() {
         setExpenses(prev => [temp, ...prev]);
         const cache = JSON.parse(localStorage.getItem('sonic_expenses_cache') || '[]');
         localStorage.setItem('sonic_expenses_cache', JSON.stringify([temp, ...cache]));
-        toast.info(al ? 'Offline: u ruajt lokalisht, do të sinkronizohet.' : 'Offline: saved locally, will sync.');
+        toast.info(L('Offline: u ruajt lokalisht, do të sinkronizohet.', 'Offline: saved locally, will sync.', 'Hors ligne : enregistré localement, sera synchronisé.'));
         closeForm();
         return;
       }
 
       const { error } = await supabase.from('expenses').insert([payload]);
       if (error) throw error;
-      toast.success(al ? 'Shpenzimi u ruajt.' : 'Expense saved.');
+      toast.success(L('Shpenzimi u ruajt.', 'Expense saved.', 'Dépense enregistrée.'));
       closeForm();
       fetchData();
     } catch (error) {
-      toast.error((al ? 'Gabim gjatë ruajtjes: ' : 'Error saving expense: ') + error.message);
+      toast.error((L('Gabim gjatë ruajtjes: ', 'Error saving expense: ', 'Erreur lors de l’enregistrement de la dépense : ')) + error.message);
     } finally {
       setSaving(false);
     }
   }
 
   async function handleDelete(exp) {
-    if (!window.confirm(al ? 'Fshi këtë shpenzim?' : 'Delete this expense?')) return;
+    if (!window.confirm(L('Fshi këtë shpenzim?', 'Delete this expense?', 'Supprimer cette dépense ?'))) return;
     const id = exp.id;
     if (!isOnline) {
       setExpenses(prev => prev.filter(e => e.id !== id));
@@ -123,13 +128,13 @@ export default function Expenses() {
       localStorage.setItem('sonic_expenses_cache', JSON.stringify(cache.filter(e => e.id !== id)));
       if (!String(id).startsWith('temp-')) {
         addToQueue('expenses', 'DELETE', { id });
-        toast.info(al ? 'Offline: u fshi lokalisht, do të sinkronizohet.' : 'Offline: deleted locally, will sync.');
+        toast.info(L('Offline: u fshi lokalisht, do të sinkronizohet.', 'Offline: deleted locally, will sync.', 'Hors ligne : supprimé localement, sera synchronisé.'));
       }
       return;
     }
     const { error } = await supabase.from('expenses').delete().eq('id', id);
-    if (error) return toast.error((al ? 'Gabim gjatë fshirjes: ' : 'Error deleting: ') + error.message);
-    toast.success(al ? 'Shpenzimi u fshi.' : 'Expense deleted.');
+    if (error) return toast.error((L('Gabim gjatë fshirjes: ', 'Error deleting: ', 'Erreur lors de la suppression : ')) + error.message);
+    toast.success(L('Shpenzimi u fshi.', 'Expense deleted.', 'Dépense supprimée.'));
     fetchData();
   }
 
@@ -158,10 +163,10 @@ export default function Expenses() {
       </PageHeader>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-        <div className="stat"><p className="stat-label">{al ? 'Ky muaj' : 'This month'}</p><p className="stat-value text-xl">{money(monthlyTotal)}</p></div>
-        <div className="stat"><p className="stat-label">{al ? 'Ky vit' : 'This year'}</p><p className="stat-value text-xl">{money(yearTotal)}</p></div>
+        <div className="stat"><p className="stat-label">{L('Ky muaj', 'This month', 'Ce mois-ci')}</p><p className="stat-value text-xl">{money(monthlyTotal)}</p></div>
+        <div className="stat"><p className="stat-label">{L('Ky vit', 'This year', 'Cette année')}</p><p className="stat-value text-xl">{money(yearTotal)}</p></div>
         <div className="stat">
-          <p className="stat-label">{al ? 'Kategoria më e madhe (muaji)' : 'Largest category (month)'}</p>
+          <p className="stat-label">{L('Kategoria më e madhe (muaji)', 'Largest category (month)', 'Catégorie principale (mois)')}</p>
           <p className="stat-value text-xl font-sans">{topCategory ? catLabel(topCategory[0]) : '—'}</p>
           {topCategory && <p className="text-xs text-gray-500 mt-0.5 font-mono">{money(topCategory[1])}</p>}
         </div>
@@ -170,7 +175,7 @@ export default function Expenses() {
       {showForm && (
         <form onSubmit={handleSubmit} className="card mb-5 max-w-4xl animate-fade-in">
           <div className="card-header">
-            <h2 className="card-title">{al ? 'Shpenzim i ri' : 'New expense'}</h2>
+            <h2 className="card-title">{L('Shpenzim i ri', 'New expense', 'Nouvelle dépense')}</h2>
             <button type="button" onClick={closeForm} className="btn-icon" aria-label="Close"><X size={16} /></button>
           </div>
           <div className="p-4 md:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -190,31 +195,31 @@ export default function Expenses() {
               <input required type="date" className="input" value={formData.expense_date} onChange={e => setFormData({ ...formData, expense_date: e.target.value })} />
             </div>
             <div className="sm:col-span-3">
-              <label className="label">{al ? 'Përshkrimi' : 'Description'}</label>
-              <input className="input" placeholder={al ? 'p.sh. Pagesa mujore e internetit' : 'e.g. Monthly internet bill'}
+              <label className="label">{L('Përshkrimi', 'Description', 'Description')}</label>
+              <input className="input" placeholder={L('p.sh. Pagesa mujore e internetit', 'e.g. Monthly internet bill', 'ex. Facture Internet mensuelle')}
                 value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} />
             </div>
           </div>
           <div className="px-4 md:px-5 py-3 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
-            <button type="button" onClick={closeForm} className="btn btn-secondary">{al ? 'Anulo' : 'Cancel'}</button>
-            <button type="submit" disabled={saving} className="btn btn-primary"><Check size={16} /> {al ? 'Ruaj shpenzimin' : 'Save expense'}</button>
+            <button type="button" onClick={closeForm} className="btn btn-secondary">{L('Anulo', 'Cancel', 'Annuler')}</button>
+            <button type="submit" disabled={saving} className="btn btn-primary"><Check size={16} /> {L('Ruaj shpenzimin', 'Save expense', 'Enregistrer la dépense')}</button>
           </div>
         </form>
       )}
 
       <div className="flex flex-col md:flex-row gap-2 mb-3">
         <SearchInput className="md:flex-1 md:max-w-md" value={search} onChange={setSearch}
-          placeholder={al ? 'Kërko në përshkrime…' : 'Search descriptions…'} />
+          placeholder={L('Kërko në përshkrime…', 'Search descriptions…', 'Rechercher dans les descriptions…')} />
         <select className="input md:w-52" value={category} onChange={e => setCategory(e.target.value)}>
-          <option value="all">{al ? 'Të gjitha kategoritë' : 'All categories'}</option>
+          <option value="all">{L('Të gjitha kategoritë', 'All categories', 'Toutes les catégories')}</option>
           {CATEGORIES.map(c => <option key={c} value={c}>{catLabel(c)}</option>)}
         </select>
       </div>
 
       <div className="card overflow-hidden">
         {loading ? <TableSkeleton rows={6} cols={4} /> : filtered.length === 0 ? (
-          <EmptyState icon={Receipt} title={al ? 'Nuk ka shpenzime' : 'No expenses'}
-            description={search || category !== 'all' ? (al ? 'Provo një filtër tjetër.' : 'Try a different filter.') : (al ? 'Regjistro shpenzimin e parë.' : 'Log your first expense.')} />
+          <EmptyState icon={Receipt} title={L('Nuk ka shpenzime', 'No expenses', 'Aucune dépense')}
+            description={search || category !== 'all' ? (L('Provo një filtër tjetër.', 'Try a different filter.', 'Essayez un autre filtre.')) : (L('Regjistro shpenzimin e parë.', 'Log your first expense.', 'Enregistrez votre première dépense.'))} />
         ) : (
           <div className="table-scroll">
             <table className="table min-w-[600px]">
@@ -235,7 +240,7 @@ export default function Expenses() {
                     <td className="text-gray-800">{exp.description || <span className="text-gray-300">—</span>}</td>
                     <td className="text-right font-mono font-medium text-gray-900 whitespace-nowrap">{money(exp.amount)}</td>
                     <td className="text-right">
-                      <button onClick={() => handleDelete(exp)} className="btn-icon-danger" title={al ? 'Fshi' : 'Delete'}><Trash2 size={15} /></button>
+                      <button onClick={() => handleDelete(exp)} className="btn-icon-danger" title={L('Fshi', 'Delete', 'Supprimer')}><Trash2 size={15} /></button>
                     </td>
                   </tr>
                 ))}

@@ -9,6 +9,7 @@ import { PageHeader, SearchInput, EmptyState, TableSkeleton, StatusBadge, useToa
 import { formatMoney, formatDate, invoiceNumber, matches, rowDate } from '../lib/format';
 import { vehicleName } from '../lib/vehicle';
 import { DeleteRegularDialog } from '../components/RegularInvoiceDialogs';
+import { L } from '../lib/i18n';
 
 const TAB_KEY = 'sonic_invoices_tab';
 
@@ -76,9 +77,7 @@ export default function InvoicesList() {
 
   async function handleDelete(inv) {
     if (inv.regular_number) return setDeleting(inv);
-    const msg = al
-      ? `Fshi faturën ${invoiceNumber(inv)}? Ky veprim nuk mund të zhbëhet.`
-      : `Delete invoice ${invoiceNumber(inv)}? This cannot be undone.`;
+    const msg = L(`Fshi faturën ${invoiceNumber(inv)}? Ky veprim nuk mund të zhbëhet.`, `Delete invoice ${invoiceNumber(inv)}? This cannot be undone.`, `Supprimer la facture ${invoiceNumber(inv)} ? Cette action est irréversible.`);
     if (!window.confirm(msg)) return;
     const id = inv.id;
 
@@ -88,13 +87,13 @@ export default function InvoicesList() {
       localStorage.setItem('sonic_invoicelist_cache', JSON.stringify(cache.filter(i => i.id !== id)));
       if (!String(id).startsWith('temp-')) {
         addToQueue('services', 'DELETE', { id });
-        toast.info(al ? 'Offline: u fshi lokalisht, do të sinkronizohet.' : 'Offline: deleted locally, will sync.');
+        toast.info(L('Offline: u fshi lokalisht, do të sinkronizohet.', 'Offline: deleted locally, will sync.', 'Hors ligne : supprimé localement, sera synchronisé.'));
       }
       return;
     }
     const { error } = await supabase.from('services').delete().eq('id', id);
-    if (error) return toast.error((al ? 'Gabim gjatë fshirjes: ' : 'Error deleting invoice: ') + error.message);
-    toast.success(al ? 'Fatura u fshi.' : 'Invoice deleted.');
+    if (error) return toast.error((L('Gabim gjatë fshirjes: ', 'Error deleting invoice: ', 'Erreur lors de la suppression de la facture : ')) + error.message);
+    toast.success(L('Fatura u fshi.', 'Invoice deleted.', 'Facture supprimée.'));
     fetchInvoices();
   }
 
@@ -136,8 +135,8 @@ export default function InvoicesList() {
 
       <div className="mb-3 flex gap-1 border-b border-gray-200" role="tablist">
         {[
-          ['normal', al ? 'Fatura normale' : 'Normal invoices'],
-          ['regular', al ? 'Fatura të rregullta' : 'Regular invoices'],
+          ['normal', L('Fatura normale', 'Normal invoices', 'Factures normales')],
+          ['regular', L('Fatura të rregullta', 'Regular invoices', 'Factures numérotées')],
         ].map(([key, label]) => (
           <button key={key} role="tab" aria-selected={tab === key} onClick={() => changeTab(key)}
             className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${tab === key ? 'border-blue-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
@@ -151,12 +150,12 @@ export default function InvoicesList() {
           className="md:flex-1 md:max-w-md"
           value={search}
           onChange={setSearch}
-          placeholder={al ? 'Kërko: klienti, targa, nr. faturës…' : 'Search: client, plate, invoice no.…'}
+          placeholder={L('Kërko: klienti, targa, nr. faturës…', 'Search: client, plate, invoice no.…', 'Rechercher : client, immatriculation, n° de facture…')}
         />
         <select className="input md:w-36" value={period} onChange={e => setPeriod(e.target.value)}>
-          <option value="all">{al ? 'Çdo kohë' : 'All time'}</option>
-          <option value="month">{al ? 'Ky muaj' : 'This month'}</option>
-          <option value="year">{al ? 'Ky vit' : 'This year'}</option>
+          <option value="all">{L('Çdo kohë', 'All time', 'Toutes les périodes')}</option>
+          <option value="month">{L('Ky muaj', 'This month', 'Ce mois-ci')}</option>
+          <option value="year">{L('Ky vit', 'This year', 'Cette année')}</option>
         </select>
       </div>
 
@@ -164,22 +163,22 @@ export default function InvoicesList() {
         {loading ? <TableSkeleton rows={6} cols={5} /> : filtered.length === 0 ? (
           <EmptyState
             icon={FileText}
-            title={al ? 'Asnjë faturë nuk u gjet' : 'No invoices found'}
-            description={search ? (al ? `Asgjë nuk përputhet me “${search}”.` : `Nothing matches “${search}”.`)
+            title={L('Asnjë faturë nuk u gjet', 'No invoices found', 'Aucune facture trouvée')}
+            description={search ? (L(`Asgjë nuk përputhet me “${search}”.`, `Nothing matches “${search}”.`, `Aucun résultat pour « ${search} ».`))
               : tab === 'regular'
-                ? (al ? 'Hapni një faturë dhe klikoni “Faturë e rregullt”. Faturat për klientë biznes bëhen të rregullta automatikisht.' : 'Open an invoice and click “Regular invoice”. Invoices for business clients become regular automatically.')
-                : (al ? 'Faturat krijohen nga faqja e punëve.' : 'Invoices are created from the Jobs page.')}
+                ? (L('Hapni një faturë dhe klikoni “Faturë e rregullt”. Faturat për klientë biznes bëhen të rregullta automatikisht.', 'Open an invoice and click “Regular invoice”. Invoices for business clients become regular automatically.', 'Ouvrez une facture et cliquez sur « Facture numérotée ». Les factures des clients professionnels sont numérotées automatiquement.'))
+                : (L('Faturat krijohen nga faqja e punëve.', 'Invoices are created from the Jobs page.', 'Les factures sont créées depuis la page Interventions.'))}
           />
         ) : (
           <div className="table-scroll">
             <table className="table min-w-[720px]">
               <thead>
                 <tr>
-                  <th>{tab === 'regular' ? (al ? 'Fatura #' : 'Invoice #') : (al ? 'Nr.' : 'No.')}</th>
+                  <th>{tab === 'regular' ? (L('Fatura #', 'Invoice #', 'Facture n°')) : (L('Nr.', 'No.', 'N°'))}</th>
                   <th>{t.date}</th>
-                  <th>{al ? 'Klienti' : 'Client'}</th>
-                  <th>{al ? 'Vetura' : 'Vehicle'}</th>
-                  <th>{al ? 'Statusi' : 'Status'}</th>
+                  <th>{L('Klienti', 'Client', 'Client')}</th>
+                  <th>{L('Vetura', 'Vehicle', 'Véhicule')}</th>
+                  <th>{L('Statusi', 'Status', 'Statut')}</th>
                   <th className="text-right">{t.total}</th>
                   <th className="w-32"></th>
                 </tr>
@@ -189,11 +188,11 @@ export default function InvoicesList() {
                   <tr key={inv.id} className="cursor-pointer" onClick={() => navigate(`/invoices/${inv.id}`)}>
                     <td className={`font-code text-[13px] ${tab === 'regular' ? 'font-medium text-gray-900' : 'text-gray-600'}`}>
                       {tab === 'regular' && !inv.regular_number
-                        ? <span className="font-sans text-xs text-gray-400">{al ? 'pas sinkronizimit' : 'after sync'}</span>
+                        ? <span className="font-sans text-xs text-gray-400">{L('pas sinkronizimit', 'after sync', 'après synchronisation')}</span>
                         : invoiceNumber(inv)}
                     </td>
                     <td className="whitespace-nowrap text-gray-600">{formatDate(inv.service_date || inv.created_at)}</td>
-                    <td className="text-gray-900">{inv.cars?.clients?.full_name || <span className="text-gray-400">{al ? 'Klient i panjohur' : 'Unknown client'}</span>}</td>
+                    <td className="text-gray-900">{inv.cars?.clients?.full_name || <span className="text-gray-400">{L('Klient i panjohur', 'Unknown client', 'Client inconnu')}</span>}</td>
                     <td>
                       <div className="flex items-center gap-2 whitespace-nowrap">
                         {inv.cars?.plate && <span className="plate">{inv.cars.plate}</span>}
@@ -207,7 +206,7 @@ export default function InvoicesList() {
                         <button onClick={() => navigate(`/invoices/${inv.id}`)} className="btn btn-secondary btn-sm">
                           <Eye size={14} /> {t.view_pdf}
                         </button>
-                        <button onClick={() => handleDelete(inv)} className="btn-icon-danger" title={al ? 'Fshi' : 'Delete'}>
+                        <button onClick={() => handleDelete(inv)} className="btn-icon-danger" title={L('Fshi', 'Delete', 'Supprimer')}>
                           <Trash2 size={15} />
                         </button>
                       </div>
@@ -221,8 +220,8 @@ export default function InvoicesList() {
       </div>
       {!loading && filtered.length > 0 && (
         <p className="mt-2 text-xs text-gray-500">
-          {tab === 'regular' ? (al ? 'Të rregullta: ' : 'Regular: ') : (al ? 'Normale: ' : 'Normal: ')}
-          {al ? `${filtered.length} fatura · Totali ${money(sum)}` : `${filtered.length} invoice${filtered.length === 1 ? '' : 's'} · Total ${money(sum)}`}
+          {tab === 'regular' ? (L('Të rregullta: ', 'Regular: ', 'Numérotées : ')) : (L('Normale: ', 'Normal: ', 'Normales : '))}
+          {L(`${filtered.length} fatura · Totali ${money(sum)}`, `${filtered.length} invoice${filtered.length === 1 ? '' : 's'} · Total ${money(sum)}`, `${filtered.length} facture${filtered.length === 1 ? '' : 's'} · Total ${money(sum)}`)}
         </p>
       )}
     </div>

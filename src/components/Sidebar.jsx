@@ -10,6 +10,8 @@ import {
 import { useLanguage } from '../LanguageContext';
 import { useSync } from '../contexts/SyncContext';
 import InstallApp from './InstallApp';
+import { LANGUAGES } from '../lib/i18n';
+import { L } from '../lib/i18n';
 
 
 function Logo() {
@@ -52,7 +54,6 @@ export default function Sidebar() {
     ] },
     { label: t('nav_customers'), items: [
       { name: t('clients'), icon: Users, path: '/clients' },
-      { name: t('cars'), icon: Car, path: '/cars' },
     ] },
     { label: t('nav_finance'), items: [
       { name: t('invoices'), icon: FileText, path: '/invoices' },
@@ -77,13 +78,13 @@ export default function Sidebar() {
 
   let status;
   if (!isOnline) {
-    status = { icon: WifiOff, text: al ? 'Offline' : 'Offline', cls: 'text-red-300', dot: 'bg-red-400' };
+    status = { icon: WifiOff, text: L('Offline', 'Offline', 'Hors ligne'), cls: 'text-red-300', dot: 'bg-red-400' };
   } else if (isSyncing) {
-    status = { icon: RefreshCw, text: al ? 'Duke sinkronizuar…' : 'Syncing…', cls: 'text-amber-300', dot: 'bg-amber-400', spin: true };
+    status = { icon: RefreshCw, text: L('Duke sinkronizuar…', 'Syncing…', 'Synchronisation…'), cls: 'text-amber-300', dot: 'bg-amber-400', spin: true };
   } else if (syncQueue.length > 0) {
-    status = { icon: RefreshCw, text: al ? `${syncQueue.length} në pritje` : `${syncQueue.length} pending sync`, cls: 'text-amber-300', dot: 'bg-amber-400' };
+    status = { icon: RefreshCw, text: L(`${syncQueue.length} në pritje`, `${syncQueue.length} pending sync`, `${syncQueue.length} en attente de synchronisation`), cls: 'text-amber-300', dot: 'bg-amber-400' };
   } else {
-    status = { icon: Wifi, text: al ? 'Online · sinkronizuar' : 'Online · synced', cls: 'text-gray-400', dot: 'bg-emerald-400' };
+    status = { icon: Wifi, text: L('Online · sinkronizuar', 'Online · synced', 'En ligne · synchronisé'), cls: 'text-gray-400', dot: 'bg-emerald-400' };
   }
 
   return (
@@ -142,9 +143,17 @@ export default function Sidebar() {
           </div>
 
           {!isAdmin && (
-            <button onClick={() => setLanguage(al ? 'en' : 'al')} className="w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13.5px] text-gray-400 hover:bg-white/5 hover:text-gray-100 transition-colors">
-              <Languages size={16} strokeWidth={1.75} /> {t('switch_lang')}
-            </button>
+            <div className="flex items-center gap-2.5 h-8 px-2.5 text-[13.5px] text-gray-400" role="group" aria-label={t('language')}>
+              <Languages size={16} strokeWidth={1.75} className="shrink-0" />
+              <div className="flex flex-1 rounded-md bg-white/5 p-0.5">
+                {LANGUAGES.map(l => (
+                  <button key={l.code} onClick={() => setLanguage(l.code)} title={l.name} aria-pressed={language === l.code}
+                    className={`flex-1 rounded px-1.5 py-0.5 text-xs font-medium transition-colors ${language === l.code ? 'bg-white/15 text-white' : 'text-gray-400 hover:text-gray-100'}`}>
+                    {l.short}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
           <button onClick={handleLogout} className="w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13.5px] text-gray-400 hover:bg-white/5 hover:text-gray-100 transition-colors">
             <LogOut size={16} strokeWidth={1.75} /> {t('logout')}

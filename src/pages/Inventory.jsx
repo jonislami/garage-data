@@ -6,6 +6,7 @@ import { useLanguage } from '../LanguageContext';
 import { translations } from '../translations';
 import { PageHeader, SearchInput, EmptyState, TableSkeleton, useToast } from '../components/ui';
 import { formatMoney, matches, normalize } from '../lib/format';
+import { L } from '../lib/i18n';
 
 const LOW_STOCK = 5;
 const EMPTY = { part_name: '', part_number: '', quantity: 0, cost_price: 0, unit_price: 0 };
@@ -80,7 +81,7 @@ export default function Inventory() {
   }
 
   async function handleDelete(item) {
-    if (!window.confirm(al ? `Fshi “${item.part_name}”?` : `Delete “${item.part_name}”?`)) return;
+    if (!window.confirm(L(`Fshi “${item.part_name}”?`, `Delete “${item.part_name}”?`, `Supprimer « ${item.part_name} » ?`))) return;
     const id = item.id;
     if (!isOnline) {
       setInventory(prev => prev.filter(i => i.id !== id));
@@ -88,13 +89,13 @@ export default function Inventory() {
       localStorage.setItem('sonic_inventory_cache', JSON.stringify(cache.filter(i => i.id !== id)));
       if (!String(id).startsWith('temp-')) {
         addToQueue('inventory', 'DELETE', { id });
-        toast.info(al ? 'Offline: u fshi lokalisht, do të sinkronizohet.' : 'Offline: deleted locally, will sync.');
+        toast.info(L('Offline: u fshi lokalisht, do të sinkronizohet.', 'Offline: deleted locally, will sync.', 'Hors ligne : supprimé localement, sera synchronisé.'));
       }
       return;
     }
     const { error } = await supabase.from('inventory').delete().eq('id', id);
-    if (error) return toast.error((al ? 'Gabim gjatë fshirjes: ' : 'Error deleting part: ') + error.message);
-    toast.success(al ? 'Pjesa u fshi.' : 'Part deleted.');
+    if (error) return toast.error((L('Gabim gjatë fshirjes: ', 'Error deleting part: ', 'Erreur lors de la suppression de la pièce : ')) + error.message);
+    toast.success(L('Pjesa u fshi.', 'Part deleted.', 'Pièce supprimée.'));
     fetchData();
   }
 
@@ -108,14 +109,12 @@ export default function Inventory() {
         const { data: profile } = await supabase.from('profiles').select('workshop_id').eq('id', user.id).single();
         if (profile?.workshop_id) { workshopId = profile.workshop_id; localStorage.setItem('sonic_workshop_id', workshopId); }
       }
-      if (!workshopId) throw new Error(al ? 'Nuk u gjet ID e ofiçinës. Lidhuni me internet.' : 'Workshop ID not found. Please connect to the internet.');
+      if (!workshopId) throw new Error(L('Nuk u gjet ID e ofiçinës. Lidhuni me internet.', 'Workshop ID not found. Please connect to the internet.', 'Identifiant du garage introuvable. Connectez-vous à Internet.'));
 
       const partNumber = formData.part_number.trim().toUpperCase();
       if (partNumber) {
         const dup = inventory.find(i => i.id !== editingId && normalize(i.part_number) === normalize(partNumber));
-        if (dup && !window.confirm(al
-          ? `Numri i pjesës ${partNumber} ekziston tashmë (“${dup.part_name}”). Të ruhet gjithsesi?`
-          : `Part number ${partNumber} already exists (“${dup.part_name}”). Save anyway?`)) {
+        if (dup && !window.confirm(L(`Numri i pjesës ${partNumber} ekziston tashmë (“${dup.part_name}”). Të ruhet gjithsesi?`, `Part number ${partNumber} already exists (“${dup.part_name}”). Save anyway?`, `La référence ${partNumber} existe déjà (« ${dup.part_name} »). Enregistrer quand même ?`))) {
           setSaving(false);
           return;
         }
@@ -143,7 +142,7 @@ export default function Inventory() {
           setInventory([temp, ...cache]);
           localStorage.setItem('sonic_inventory_cache', JSON.stringify([temp, ...cache]));
         }
-        toast.info(al ? 'Offline: u ruajt lokalisht, do të sinkronizohet.' : 'Offline: saved locally, will sync.');
+        toast.info(L('Offline: u ruajt lokalisht, do të sinkronizohet.', 'Offline: saved locally, will sync.', 'Hors ligne : enregistré localement, sera synchronisé.'));
         handleCancel();
         return;
       }
@@ -157,17 +156,15 @@ export default function Inventory() {
         // Database not migrated yet – save without the part number and tell the user
         const { part_number: _omit, ...rest } = payload;
         ({ error } = await write(rest));
-        if (!error) toast.error(al
-          ? 'Pjesa u ruajt, por numri i pjesës jo: databaza duhet përditësuar (shiko supabase/migrations).'
-          : 'Part saved, but not the part number: the database needs the migration in supabase/migrations.');
+        if (!error) toast.error(L('Pjesa u ruajt, por numri i pjesës jo: databaza duhet përditësuar (shiko supabase/migrations).', 'Part saved, but not the part number: the database needs the migration in supabase/migrations.', 'Pièce enregistrée, mais pas sa référence : la base de données nécessite la migration de supabase/migrations.'));
       }
       if (error) throw error;
 
-      toast.success(editingId ? (al ? 'Pjesa u përditësua.' : 'Part updated.') : (al ? 'Pjesa u shtua.' : 'Part added.'));
+      toast.success(editingId ? (L('Pjesa u përditësua.', 'Part updated.', 'Pièce mise à jour.')) : (L('Pjesa u shtua.', 'Part added.', 'Pièce ajoutée.')));
       handleCancel();
       fetchData();
     } catch (error) {
-      toast.error((al ? 'Gabim gjatë ruajtjes: ' : 'Save error: ') + error.message);
+      toast.error((L('Gabim gjatë ruajtjes: ', 'Save error: ', 'Erreur d’enregistrement : ')) + error.message);
     } finally {
       setSaving(false);
     }
@@ -204,11 +201,11 @@ export default function Inventory() {
       </PageHeader>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5 keep-cols">
-        <div className="stat"><p className="stat-label">{al ? 'Artikuj' : 'Items'}</p><p className="stat-value text-xl">{totals.items}</p></div>
-        <div className="stat"><p className="stat-label">{al ? 'Njësi në stok' : 'Units in stock'}</p><p className="stat-value text-xl">{totals.units}</p></div>
-        <div className="stat"><p className="stat-label">{al ? 'Vlera e stokut (kosto)' : 'Stock value (cost)'}</p><p className="stat-value text-xl">{money(totals.value)}</p></div>
+        <div className="stat"><p className="stat-label">{L('Artikuj', 'Items', 'Articles')}</p><p className="stat-value text-xl">{totals.items}</p></div>
+        <div className="stat"><p className="stat-label">{L('Njësi në stok', 'Units in stock', 'Unités en stock')}</p><p className="stat-value text-xl">{totals.units}</p></div>
+        <div className="stat"><p className="stat-label">{L('Vlera e stokut (kosto)', 'Stock value (cost)', 'Valeur du stock (prix d’achat)')}</p><p className="stat-value text-xl">{money(totals.value)}</p></div>
         <button type="button" onClick={() => setStockFilter(stockFilter === 'low' ? 'all' : 'low')} className="stat text-left hover:border-gray-300 transition-colors">
-          <p className="stat-label"><AlertTriangle size={13} className="text-amber-500" /> {al ? 'Stok i ulët / mbaruar' : 'Low / out of stock'}</p>
+          <p className="stat-label"><AlertTriangle size={13} className="text-amber-500" /> {L('Stok i ulët / mbaruar', 'Low / out of stock', 'Stock faible / épuisé')}</p>
           <p className={`stat-value text-xl ${totals.low > 0 ? 'text-amber-700' : ''}`}>{totals.low}</p>
         </button>
       </div>
@@ -216,39 +213,39 @@ export default function Inventory() {
       {showForm && (
         <form onSubmit={handleSubmit} className="card mb-5 animate-fade-in">
           <div className="card-header">
-            <h2 className="card-title">{editingId ? (al ? 'Ndrysho pjesën' : 'Edit part') : (al ? 'Pjesë e re' : 'New part')}</h2>
+            <h2 className="card-title">{editingId ? (L('Ndrysho pjesën', 'Edit part', 'Modifier la pièce')) : (L('Pjesë e re', 'New part', 'Nouvelle pièce'))}</h2>
             <button type="button" onClick={handleCancel} className="btn-icon" aria-label="Close"><X size={16} /></button>
           </div>
           <div className="p-4 md:p-5 grid grid-cols-1 md:grid-cols-6 gap-4">
             <div className="md:col-span-2">
-              <label className="label">{al ? 'Numri i pjesës (OEM / kodi)' : 'Part number (OEM / SKU)'}</label>
+              <label className="label">{L('Numri i pjesës (OEM / kodi)', 'Part number (OEM / SKU)', 'Référence (OEM / SKU)')}</label>
               <input className="input font-code uppercase" placeholder="e.g. 06A115561B"
                 value={formData.part_number} onChange={e => setFormData({ ...formData, part_number: e.target.value })} />
             </div>
             <div className="md:col-span-4">
-              <label className="label">{al ? 'Emri i pjesës' : 'Part name'} *</label>
-              <input required className="input" placeholder={al ? 'p.sh. Filtër vaji' : 'e.g. Oil filter'}
+              <label className="label">{L('Emri i pjesës', 'Part name', 'Désignation de la pièce')} *</label>
+              <input required className="input" placeholder={L('p.sh. Filtër vaji', 'e.g. Oil filter', 'ex. Filtre à huile')}
                 value={formData.part_name} onChange={e => setFormData({ ...formData, part_name: e.target.value })} />
             </div>
             <div className="md:col-span-2">
-              <label className="label">{al ? 'Sasia në stok' : 'Quantity in stock'}</label>
+              <label className="label">{L('Sasia në stok', 'Quantity in stock', 'Quantité en stock')}</label>
               <input required type="number" step="any" className="input font-mono"
                 value={formData.quantity} onChange={e => setFormData({ ...formData, quantity: e.target.value })} />
             </div>
             <div className="md:col-span-2">
-              <label className="label">{al ? 'Kostoja (blerja)' : 'Cost price (you pay)'}</label>
+              <label className="label">{L('Kostoja (blerja)', 'Cost price (you pay)', 'Prix d’achat (vous payez)')}</label>
               <input required type="number" step="0.01" min="0" className="input font-mono"
                 value={formData.cost_price} onChange={e => setFormData({ ...formData, cost_price: e.target.value })} />
             </div>
             <div className="md:col-span-2">
-              <label className="label">{al ? 'Çmimi i shitjes' : 'Sell price (client pays)'}</label>
+              <label className="label">{L('Çmimi i shitjes', 'Sell price (client pays)', 'Prix de vente (le client paie)')}</label>
               <input required type="number" step="0.01" min="0" className="input font-mono"
                 value={formData.unit_price} onChange={e => setFormData({ ...formData, unit_price: e.target.value })} />
             </div>
           </div>
           <div className="px-4 md:px-5 py-3 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
-            <button type="button" onClick={handleCancel} className="btn btn-secondary">{al ? 'Anulo' : 'Cancel'}</button>
-            <button type="submit" disabled={saving} className="btn btn-primary"><Check size={16} /> {saving ? (al ? 'Duke ruajtur…' : 'Saving…') : (al ? 'Ruaj pjesën' : 'Save part')}</button>
+            <button type="button" onClick={handleCancel} className="btn btn-secondary">{L('Anulo', 'Cancel', 'Annuler')}</button>
+            <button type="submit" disabled={saving} className="btn btn-primary"><Check size={16} /> {saving ? (L('Duke ruajtur…', 'Saving…', 'Enregistrement…')) : (L('Ruaj pjesën', 'Save part', 'Enregistrer la pièce'))}</button>
           </div>
         </form>
       )}
@@ -258,12 +255,12 @@ export default function Inventory() {
           className="md:flex-1 md:max-w-md"
           value={search}
           onChange={setSearch}
-          placeholder={al ? 'Kërko me numër pjese ose emër…' : 'Search by part number or name…'}
+          placeholder={L('Kërko me numër pjese ose emër…', 'Search by part number or name…', 'Rechercher par référence ou désignation…')}
         />
         <select className="input md:w-44" value={stockFilter} onChange={e => setStockFilter(e.target.value)}>
-          <option value="all">{al ? 'I gjithë stoku' : 'All stock'}</option>
-          <option value="low">{al ? `Stok i ulët (≤ ${LOW_STOCK})` : `Low stock (≤ ${LOW_STOCK})`}</option>
-          <option value="out">{al ? 'Mbaruar' : 'Out of stock'}</option>
+          <option value="all">{L('I gjithë stoku', 'All stock', 'Tout le stock')}</option>
+          <option value="low">{L(`Stok i ulët (≤ ${LOW_STOCK})`, `Low stock (≤ ${LOW_STOCK})`, `Stock faible (≤ ${LOW_STOCK})`)}</option>
+          <option value="out">{L('Mbaruar', 'Out of stock', 'Épuisé')}</option>
         </select>
       </div>
 
@@ -271,20 +268,20 @@ export default function Inventory() {
         {loading ? <TableSkeleton rows={6} cols={6} /> : filtered.length === 0 ? (
           <EmptyState
             icon={Package}
-            title={search ? (al ? 'Asnjë pjesë nuk u gjet' : 'No parts found') : t.no_parts}
-            description={search ? (al ? `Asgjë nuk përputhet me “${search}”.` : `Nothing matches “${search}”.`) : (al ? 'Shtoni pjesën e parë në stok.' : 'Add your first part to stock.')}
+            title={search ? (L('Asnjë pjesë nuk u gjet', 'No parts found', 'Aucune pièce trouvée')) : t.no_parts}
+            description={search ? (L(`Asgjë nuk përputhet me “${search}”.`, `Nothing matches “${search}”.`, `Aucun résultat pour « ${search} ».`)) : (L('Shtoni pjesën e parë në stok.', 'Add your first part to stock.', 'Ajoutez votre première pièce au stock.'))}
           />
         ) : (
           <div className="table-scroll">
             <table className="table min-w-[720px]">
               <thead>
                 <tr>
-                  <th>{al ? 'Nr. pjesës' : 'Part no.'}</th>
-                  <th>{al ? 'Emri' : 'Name'}</th>
+                  <th>{L('Nr. pjesës', 'Part no.', 'Réf.')}</th>
+                  <th>{L('Emri', 'Name', 'Nom')}</th>
                   <th className="text-right">{t.stock}</th>
                   <th className="text-right">{t.cost}</th>
                   <th className="text-right">{t.selling_price}</th>
-                  <th className="text-right">{al ? 'Marzha' : 'Margin'}</th>
+                  <th className="text-right">{L('Marzha', 'Margin', 'Marge')}</th>
                   <th className="w-20"></th>
                 </tr>
               </thead>
@@ -309,7 +306,7 @@ export default function Inventory() {
                       <td>
                         <div className="flex justify-end gap-0.5">
                           <button onClick={() => handleEdit(item)} className="btn-icon" title={t.edit}><Pencil size={15} /></button>
-                          <button onClick={() => handleDelete(item)} className="btn-icon-danger" title={al ? 'Fshi' : 'Delete'}><Trash2 size={15} /></button>
+                          <button onClick={() => handleDelete(item)} className="btn-icon-danger" title={L('Fshi', 'Delete', 'Supprimer')}><Trash2 size={15} /></button>
                         </div>
                       </td>
                     </tr>
@@ -321,7 +318,7 @@ export default function Inventory() {
         )}
       </div>
       {!loading && inventory.length > 0 && (
-        <p className="mt-2 text-xs text-gray-500">{al ? `${filtered.length} nga ${inventory.length} artikuj` : `Showing ${filtered.length} of ${inventory.length} items`}</p>
+        <p className="mt-2 text-xs text-gray-500">{L(`${filtered.length} nga ${inventory.length} artikuj`, `Showing ${filtered.length} of ${inventory.length} items`, `${filtered.length} sur ${inventory.length} articles`)}</p>
       )}
     </div>
   );

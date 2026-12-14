@@ -7,6 +7,7 @@ import { translations } from '../translations';
 import { useToast } from '../components/ui';
 import { vehicleName } from '../lib/vehicle';
 import { formatMoney, formatDate } from '../lib/format'; 
+import { L } from '../lib/i18n';
 
 export default function Appointments() {
   const { isOnline, addToQueue } = useSync(); 
@@ -38,8 +39,10 @@ export default function Appointments() {
   const dayNamesEn = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const dayNamesAl = ["Hën", "Mar", "Mër", "Enj", "Pre", "Sht", "Die"];
 
-  const currentMonths = language === 'al' ? monthNamesAl : monthNamesEn;
-  const currentDays = language === 'al' ? dayNamesAl : dayNamesEn;
+  const monthNamesFr = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+  const dayNamesFr = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  const currentMonths = L(monthNamesAl, monthNamesEn, monthNamesFr);
+  const currentDays = L(dayNamesAl, dayNamesEn, dayNamesFr);
 
   useEffect(() => { fetchData(); }, []);
 
@@ -116,9 +119,7 @@ export default function Appointments() {
   }
 
   async function handleDelete(id) {
-    const confirmMsg = language === 'al' 
-      ? 'Jeni i sigurt që dëshironi ta fshini këtë takim?' 
-      : 'Are you sure you want to delete this appointment?';
+    const confirmMsg = L('Jeni i sigurt që dëshironi ta fshini këtë takim?', 'Are you sure you want to delete this appointment?', 'Voulez-vous vraiment supprimer ce rendez-vous ?');
       
     if (window.confirm(confirmMsg)) {
       if (!isOnline) {
@@ -130,7 +131,7 @@ export default function Appointments() {
 
         if (!id.toString().startsWith('temp-')) {
           addToQueue('appointments', 'DELETE', { id });
-          toast.info(language === 'al' ? 'Offline: Takimi u fshi lokalisht. Do të sinkronizohet kur të kthehet interneti.' : 'Offline: Appointment deleted locally. Will sync to cloud when internet returns.');
+          toast.info(L('Offline: Takimi u fshi lokalisht. Do të sinkronizohet kur të kthehet interneti.', 'Offline: Appointment deleted locally. Will sync to cloud when internet returns.', 'Hors ligne : rendez-vous supprimé localement. Il sera synchronisé au retour d’Internet.'));
         }
         setShowForm(false);
         return; 
@@ -142,14 +143,14 @@ export default function Appointments() {
         setShowForm(false);
         fetchData();
       } catch (error) {
-        toast.error((language === 'al' ? 'Gabim gjatë fshirjes: ' : 'Error deleting appointment: ') + error.message);
+        toast.error((L('Gabim gjatë fshirjes: ', 'Error deleting appointment: ', 'Erreur lors de la suppression du rendez-vous : ')) + error.message);
       }
     }
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!formData.car_id) return toast.error(language === 'al' ? 'Ju lutem zgjidhni një automjet.' : 'Please select a vehicle.');
+    if (!formData.car_id) return toast.error(L('Ju lutem zgjidhni një automjet.', 'Please select a vehicle.', 'Veuillez sélectionner un véhicule.'));
 
     try {
       let workshopId = localStorage.getItem('sonic_workshop_id');
@@ -163,7 +164,7 @@ export default function Appointments() {
         }
       }
 
-      if (!workshopId) throw new Error(language === 'al' ? "Nuk u gjet ID e Ofiçinës. Lidhu pak me Wi-Fi." : "Could not find Workshop ID. Please connect to Wi-Fi briefly.");
+      if (!workshopId) throw new Error(L("Nuk u gjet ID e Ofiçinës. Lidhu pak me Wi-Fi.", "Could not find Workshop ID. Please connect to Wi-Fi briefly.", "Identifiant du garage introuvable. Connectez-vous brièvement au Wi-Fi."));
 
       const selectedCar = cars.find(c => c.id === formData.car_id) || {};
       
@@ -194,7 +195,7 @@ export default function Appointments() {
           const updatedApts = existingCache.map(apt => apt.id === editingId ? { ...apt, ...optimisticAptData } : apt);
           setAppointments(updatedApts);
           localStorage.setItem('sonic_appointments_cache', JSON.stringify(updatedApts));
-          toast.info(language === 'al' ? 'Offline: Takimi u përditësua lokalisht. Do të sinkronizohet kur të kthehet interneti.' : 'Offline: Appointment updated locally. Will sync when internet returns.');
+          toast.info(L('Offline: Takimi u përditësua lokalisht. Do të sinkronizohet kur të kthehet interneti.', 'Offline: Appointment updated locally. Will sync when internet returns.', 'Hors ligne : rendez-vous modifié localement. Il sera synchronisé au retour d’Internet.'));
         } else {
           addToQueue('appointments', 'INSERT', payload);
           const tempApt = { id: 'temp-' + Date.now(), ...optimisticAptData, created_at: new Date().toISOString() };
@@ -203,7 +204,7 @@ export default function Appointments() {
           
           setAppointments(newAptsList);
           localStorage.setItem('sonic_appointments_cache', JSON.stringify(newAptsList));
-          toast.info(language === 'al' ? 'Offline: Takimi i ri u ruajt lokalisht. Do të sinkronizohet kur të kthehet interneti.' : 'Offline: New appointment saved locally. Will sync when internet returns.');
+          toast.info(L('Offline: Takimi i ri u ruajt lokalisht. Do të sinkronizohet kur të kthehet interneti.', 'Offline: New appointment saved locally. Will sync when internet returns.', 'Hors ligne : nouveau rendez-vous enregistré localement. Il sera synchronisé au retour d’Internet.'));
         }
 
         handleCancel();
@@ -220,7 +221,7 @@ export default function Appointments() {
       
       handleCancel(); 
       fetchData();
-    } catch (error) { toast.error((language === 'al' ? 'Gabim: ' : 'Error: ') + error.message); }
+    } catch (error) { toast.error((L('Gabim: ', 'Error: ', 'Erreur : ')) + error.message); }
   }
 
   function formatDateTime(isoString) {
@@ -252,24 +253,24 @@ export default function Appointments() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t.page_title_appointments || (language === 'al' ? 'Takimet' : 'Appointments')}</h1>
-          <p className="page-subtitle">{t.page_desc_appointments || (language === 'al' ? 'Planifiko dhe menaxho vizitat e ardhshme në garazh' : 'Schedule and manage upcoming garage visits')}</p>
+          <h1 className="page-title">{t.page_title_appointments || (L('Takimet', 'Appointments', 'Rendez-vous'))}</h1>
+          <p className="page-subtitle">{t.page_desc_appointments || (L('Planifiko dhe menaxho vizitat e ardhshme në garazh', 'Schedule and manage upcoming garage visits', 'Planifiez et gérez les prochaines visites à l’atelier'))}</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {/* Calendar/List Toggle */}
           <div className="flex bg-gray-100 border border-gray-200 p-0.5 rounded-md w-full sm:w-auto justify-center">
             <button onClick={() => setViewMode('calendar')} className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 h-8 px-3 rounded font-medium text-[13px] transition-colors ${viewMode === 'calendar' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-              <CalendarDays size={15}/> <span>{language === 'al' ? 'Kalendar' : 'Calendar'}</span>
+              <CalendarDays size={15}/> <span>{L('Kalendar', 'Calendar', 'Calendrier')}</span>
             </button>
             <button onClick={() => setViewMode('list')} className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 h-8 px-3 rounded font-medium text-[13px] transition-colors ${viewMode === 'list' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-              <List size={15}/> <span>{language === 'al' ? 'Listë' : 'List'}</span>
+              <List size={15}/> <span>{L('Listë', 'List', 'Liste')}</span>
             </button>
           </div>
 
           {!showForm && (
             <button onClick={() => { setEditingId(null); setShowForm(true); }} className="btn btn-primary flex-1 sm:flex-none">
-              <Plus size={16} /> {language === 'al' ? 'Takim i ri' : 'New appointment'}
+              <Plus size={16} /> {L('Takim i ri', 'New appointment', 'Nouveau rendez-vous')}
             </button>
           )}
         </div>
@@ -281,42 +282,42 @@ export default function Appointments() {
             <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
               <CalendarIcon size={24} className="text-blue-600"/> 
               {editingId 
-                ? (language === 'al' ? 'Ndrysho Takimin' : 'Edit Appointment') 
-                : (language === 'al' ? 'Planifiko Vizitë' : 'Schedule Visit')}
+                ? (L('Ndrysho Takimin', 'Edit Appointment', 'Modifier le rendez-vous')) 
+                : (L('Planifiko Vizitë', 'Schedule Visit', 'Planifier une visite'))}
             </h2>
             <button type="button" onClick={handleCancel} className="text-gray-400 hover:text-red-500 p-2"><X size={20}/></button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{language === 'al' ? 'Automjeti & Pronari' : 'Vehicle & Owner'}</label>
+              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{L('Automjeti & Pronari', 'Vehicle & Owner', 'Véhicule et propriétaire')}</label>
               <select required className="w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white" value={formData.car_id} onChange={e => setFormData({...formData, car_id: e.target.value})}>
-                 <option value="">{language === 'al' ? '-- Zgjidh Veturën --' : '-- Select Car --'}</option>
+                 <option value="">{L('-- Zgjidh Veturën --', '-- Select Car --', '-- Choisir un véhicule --')}</option>
                  {cars.map(c => <option key={c.id} value={c.id}>{c.clients?.full_name} - {c.make} {c.model} [{c.plate}]</option>)}
               </select>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{language === 'al' ? 'Data & Ora' : 'Date & Time'}</label>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{L('Data & Ora', 'Date & Time', 'Date et heure')}</label>
                 <input type="datetime-local" required className="w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-medium" value={formData.appointment_date} onChange={e => setFormData({...formData, appointment_date: e.target.value})} />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{language === 'al' ? 'Statusi' : 'Status'}</label>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{L('Statusi', 'Status', 'Statut')}</label>
                 <select className="w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white font-bold" value={formData.status} onChange={e => setFormData({...formData, status: e.target.value})}>
-                  <option value="Scheduled" className="text-blue-600">{language === 'al' ? 'E Planifikuar' : 'Scheduled'}</option>
-                  <option value="In Progress" className="text-orange-600">{language === 'al' ? 'Në Proces' : 'In Progress'}</option>
-                  <option value="Completed" className="text-green-600">{language === 'al' ? 'Përfunduar' : 'Completed'}</option>
-                  <option value="Cancelled" className="text-red-600">{language === 'al' ? 'Anuluar' : 'Cancelled'}</option>
+                  <option value="Scheduled" className="text-blue-600">{L('E Planifikuar', 'Scheduled', 'Planifié')}</option>
+                  <option value="In Progress" className="text-orange-600">{L('Në Proces', 'In Progress', 'En cours')}</option>
+                  <option value="Completed" className="text-green-600">{L('Përfunduar', 'Completed', 'Terminé')}</option>
+                  <option value="Cancelled" className="text-red-600">{L('Anuluar', 'Cancelled', 'Annulé')}</option>
                 </select>
               </div>
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{language === 'al' ? 'Përshkrimi i Shërbimit / Shënime' : 'Service Description / Notes'}</label>
+              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{L('Përshkrimi i Shërbimit / Shënime', 'Service Description / Notes', 'Description de l’intervention / remarques')}</label>
               <textarea 
                 required 
-                placeholder={language === 'al' ? 'psh. Ndërrim vaji dhe kontroll frene...' : 'e.g. Oil change and brake inspection...'} 
+                placeholder={L('psh. Ndërrim vaji dhe kontroll frene...', 'e.g. Oil change and brake inspection...', 'ex. Vidange et contrôle des freins…')} 
                 rows="3" 
                 className="w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm" 
                 value={formData.description} 
@@ -327,11 +328,11 @@ export default function Appointments() {
             <div className="flex justify-end gap-3 pt-4 border-t">
               {editingId && (
                 <button type="button" onClick={() => handleDelete(editingId)} className="btn btn-danger">
-                  <Trash2 size={18}/> <span className="hidden sm:inline">{language === 'al' ? 'Fshi' : 'Delete'}</span>
+                  <Trash2 size={18}/> <span className="hidden sm:inline">{L('Fshi', 'Delete', 'Supprimer')}</span>
                 </button>
               )}
               <button type="submit" className="btn btn-primary">
-                {language === 'al' ? 'Ruaj Takimin' : 'Save Appointment'}
+                {L('Ruaj Takimin', 'Save Appointment', 'Enregistrer le rendez-vous')}
               </button>
             </div>
           </form>
@@ -349,7 +350,7 @@ export default function Appointments() {
             <div className="flex gap-1 md:gap-2">
               <button onClick={prevMonth} className="p-1.5 md:p-2 bg-white border border-gray-300 rounded hover:bg-gray-100 text-gray-600"><ChevronLeft size={20}/></button>
               <button onClick={goToday} className="px-3 md:px-4 py-1.5 md:py-2 bg-white border border-gray-300 rounded font-bold text-xs md:text-sm hover:bg-gray-100 text-gray-700">
-                {language === 'al' ? 'Sot' : 'Today'}
+                {L('Sot', 'Today', 'Aujourd’hui')}
               </button>
               <button onClick={nextMonth} className="p-1.5 md:p-2 bg-white border border-gray-300 rounded hover:bg-gray-100 text-gray-600"><ChevronRight size={20}/></button>
             </div>
@@ -427,7 +428,7 @@ export default function Appointments() {
       {/* PAMJA LISTË */}
       {!showForm && viewMode === 'list' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in">
-          {loading ? <p>{language === 'al' ? 'Duke ngarkuar...' : 'Loading...'}</p> : appointments.map(apt => {
+          {loading ? <p>{L('Duke ngarkuar...', 'Loading...', 'Chargement…')}</p> : appointments.map(apt => {
             const { date, time } = formatDateTime(apt.appointment_date);
             
             let statusColor = "bg-gray-100 text-gray-700";
@@ -437,10 +438,10 @@ export default function Appointments() {
             if (apt.status === "Cancelled") statusColor = "bg-red-100 text-red-700";
 
             const displayStatus = {
-              'Scheduled': language === 'al' ? 'E Planifikuar' : 'Scheduled',
-              'In Progress': language === 'al' ? 'Në Proces' : 'In Progress',
-              'Completed': language === 'al' ? 'Përfunduar' : 'Completed',
-              'Cancelled': language === 'al' ? 'Anuluar' : 'Cancelled'
+              'Scheduled': L('E Planifikuar', 'Scheduled', 'Planifié'),
+              'In Progress': L('Në Proces', 'In Progress', 'En cours'),
+              'Completed': L('Përfunduar', 'Completed', 'Terminé'),
+              'Cancelled': L('Anuluar', 'Cancelled', 'Annulé')
             }[apt.status] || apt.status;
 
             return (
@@ -465,14 +466,14 @@ export default function Appointments() {
                   <p className="text-sm text-gray-700 flex items-center gap-2 mb-4"><User size={14} className="text-gray-400"/> {apt.cars?.clients?.full_name} ({apt.cars?.clients?.phone})</p>
                   
                   <div className="bg-gray-50 p-3 rounded-lg border border-gray-100 text-sm text-gray-600">
-                    <p className="font-bold text-xs uppercase tracking-wider text-gray-400 mb-1">{language === 'al' ? 'Arsyeja e vizitës' : 'Reason for visit'}</p>
+                    <p className="font-bold text-xs uppercase tracking-wider text-gray-400 mb-1">{L('Arsyeja e vizitës', 'Reason for visit', 'Motif de la visite')}</p>
                     {apt.description}
                   </div>
                 </div>
 
                 <div className="p-4 border-t border-gray-100 flex gap-2 bg-white">
                   <button onClick={() => handleEdit(apt)} className="btn btn-secondary btn-sm flex-1">
-                    <Pencil size={16}/> {t.edit || (language === 'al' ? 'Ndrysho' : 'Edit')}
+                    <Pencil size={16}/> {t.edit || (L('Ndrysho', 'Edit', 'Modifier'))}
                   </button>
                   <button onClick={() => handleDelete(apt.id)} className="btn btn-danger btn-sm"><Trash2 size={16}/></button>
                 </div>
@@ -481,7 +482,7 @@ export default function Appointments() {
           })}
           {!loading && appointments.length === 0 && (
             <div className="col-span-full p-8 text-center text-gray-500 italic bg-white rounded-xl border border-dashed">
-              {t.no_appointments || (language === 'al' ? 'Nuk ka takime të planifikuara.' : 'No appointments scheduled.')}
+              {t.no_appointments || (L('Nuk ka takime të planifikuara.', 'No appointments scheduled.', 'Aucun rendez-vous planifié.'))}
             </div>
           )}
         </div>

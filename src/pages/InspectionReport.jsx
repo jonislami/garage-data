@@ -7,6 +7,7 @@ import { translations } from '../translations';
 import { useToast } from '../components/ui';
 import { formatDate } from '../lib/format';
 import { fileName, usePrintTitle } from '../lib/print';
+import { L } from '../lib/i18n';
 
 // SAME DICTIONARY AS THE EDITOR
 const CAR_DIAGRAMS = {
@@ -36,7 +37,7 @@ export default function InspectionReport() {
         .single();
 
       if (error) {
-        toast.error(language === 'al' ? 'Gabim gjatë ngarkimit të raportit' : 'Error loading report');
+        toast.error(L('Gabim gjatë ngarkimit të raportit', 'Error loading report', 'Erreur lors du chargement du rapport'));
         navigate('/inspections');
       } else {
         setData(insp);
@@ -49,14 +50,14 @@ export default function InspectionReport() {
 
   // PDF file name starts with the client, so saved reports are easy to find
   usePrintTitle(data && fileName(
-    data.cars?.clients?.full_name || (language === 'al' ? 'Klient' : 'Client'),
-    language === 'al' ? 'Inspektimi' : 'Inspection',
+    data.cars?.clients?.full_name || (L('Klient', 'Client', 'Client')),
+    L('Inspektimi', 'Inspection', 'Contrôle'),
     data.cars?.plate,
     formatDate(data.created_at),
   ));
 
-  if (loading) return <div className="p-8 text-center">{language === 'al' ? 'Duke ngarkuar raportin...' : 'Loading Report...'}</div>;
-  if (!data) return <div className="p-8 text-center">{language === 'al' ? 'Raporti nuk u gjet.' : 'Report not found.'}</div>;
+  if (loading) return <div className="p-8 text-center">{L('Duke ngarkuar raportin...', 'Loading Report...', 'Chargement du rapport…')}</div>;
+  if (!data) return <div className="p-8 text-center">{L('Raporti nuk u gjet.', 'Report not found.', 'Rapport introuvable.')}</div>;
 
   const shop = data.workshops;
   const car = data.cars;
@@ -77,10 +78,10 @@ export default function InspectionReport() {
     <div className="min-h-screen bg-gray-100 p-8 print:p-0 print:bg-white">
       <div className="max-w-4xl mx-auto mb-6 flex justify-between print:hidden">
         <button onClick={() => navigate('/inspections')} className="btn btn-ghost -ml-2">
-          <ArrowLeft size={20} /> {language === 'al' ? 'Kthehu tek Inspektimet' : 'Back to Inspections'}
+          <ArrowLeft size={20} /> {L('Kthehu tek Inspektimet', 'Back to Inspections', 'Retour aux contrôles')}
         </button>
         <button onClick={() => window.print()} className="btn btn-primary">
-          <Printer size={20} /> {language === 'al' ? 'Printo Raportin' : 'Print Report'}
+          <Printer size={20} /> {L('Printo Raportin', 'Print Report', 'Imprimer le rapport')}
         </button>
       </div>
 
@@ -91,35 +92,35 @@ export default function InspectionReport() {
             {shop?.logo_url && <img src={shop.logo_url} alt="Logo" className="w-16 h-16 object-contain" />}
             <div>
               <h1 className="text-3xl font-semibold text-gray-900 tracking-tight uppercase">
-                {language === 'al' ? 'Raporti Vizual i Inspektimit të Veturës' : 'Visual Vehicle Inspection Report'}
+                {L('Raporti Vizual i Inspektimit të Veturës', 'Visual Vehicle Inspection Report', 'Rapport de contrôle visuel du véhicule')}
               </h1>
               <h2 className="text-xl font-bold text-blue-600">{shop?.name}</h2>
             </div>
           </div>
           <div className="text-right text-sm text-gray-500">
-            <p>{language === 'al' ? 'Data:' : 'Date:'} {new Date(data.created_at).toLocaleDateString()}</p>
+            <p>{L('Data:', 'Date:', 'Date :')} {new Date(data.created_at).toLocaleDateString()}</p>
             <p>{shop?.phone}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-6 mb-8 bg-gray-50 p-6 rounded-lg border border-gray-200">
           <div>
-            <p className="text-xs font-bold text-gray-400 uppercase">{language === 'al' ? 'Emri i Klientit' : 'Customer Name'}</p>
+            <p className="text-xs font-bold text-gray-400 uppercase">{L('Emri i Klientit', 'Customer Name', 'Nom du client')}</p>
             <p className="font-bold text-lg text-gray-800 mb-4">{client?.full_name}</p>
             
-            <p className="text-xs font-bold text-gray-400 uppercase">{language === 'al' ? 'Vetura' : 'Vehicle'}</p>
+            <p className="text-xs font-bold text-gray-400 uppercase">{L('Vetura', 'Vehicle', 'Véhicule')}</p>
             <p className="font-bold text-lg text-gray-800">{car?.year || ''} {car?.make} {car?.model}</p>
-            <p className="text-sm text-gray-600">{language === 'al' ? 'Targa:' : 'Plate:'} {car?.plate}</p>
+            <p className="text-sm text-gray-600">{L('Targa:', 'Plate:', 'Immatriculation :')} {car?.plate}</p>
           </div>
           <div>
-            <p className="text-xs font-bold text-gray-400 uppercase">{language === 'al' ? 'Këshilltari i Shërbimit' : 'Service Advisor'}</p>
-            <p className="font-bold text-gray-800 mb-4">{data.advisor || (language === 'al' ? 'I padisponueshëm' : 'N/A')}</p>
+            <p className="text-xs font-bold text-gray-400 uppercase">{L('Këshilltari i Shërbimit', 'Service Advisor', 'Conseiller technique')}</p>
+            <p className="font-bold text-gray-800 mb-4">{data.advisor || (L('I padisponueshëm', 'N/A', 'N/D'))}</p>
             
-            <p className="text-xs font-bold text-gray-400 uppercase">{language === 'al' ? 'Tekniku' : 'Technician'}</p>
-            <p className="font-bold text-gray-800 mb-4">{data.technician || (language === 'al' ? 'I padisponueshëm' : 'N/A')}</p>
+            <p className="text-xs font-bold text-gray-400 uppercase">{L('Tekniku', 'Technician', 'Technicien')}</p>
+            <p className="font-bold text-gray-800 mb-4">{data.technician || (L('I padisponueshëm', 'N/A', 'N/D'))}</p>
             
-            <p className="text-xs font-bold text-gray-400 uppercase">{language === 'al' ? 'Kilometrazhi' : 'Odometer'}</p>
-            <p className="font-bold text-gray-800">{data.odometer || (language === 'al' ? 'I padisponueshëm' : 'N/A')}</p>
+            <p className="text-xs font-bold text-gray-400 uppercase">{L('Kilometrazhi', 'Odometer', 'Kilométrage')}</p>
+            <p className="font-bold text-gray-800">{data.odometer || (L('I padisponueshëm', 'N/A', 'N/D'))}</p>
           </div>
         </div>
 
@@ -127,7 +128,7 @@ export default function InspectionReport() {
           <div className="mb-8 border-2 border-gray-200 rounded-lg overflow-hidden page-break-inside-avoid">
             <div className="bg-gray-100 p-3 border-b-2 border-gray-200">
               <h3 className="font-semibold text-gray-800 uppercase tracking-wider">
-                {language === 'al' ? 'Dëmtimet e Karrocerisë & Shënime' : 'Body Damage & Notes'}
+                {L('Dëmtimet e Karrocerisë & Shënime', 'Body Damage & Notes', 'Dommages carrosserie et remarques')}
               </h3>
             </div>
             <div className="p-6 flex flex-col md:flex-row gap-6 items-center">
@@ -140,18 +141,18 @@ export default function InspectionReport() {
               )}
               <div className="flex-1">
                 <p className="text-xs font-bold text-gray-400 uppercase mb-2">
-                  {language === 'al' ? 'Komentet e Përgjithshme të Inspektimit' : 'General Inspection Comments'}
+                  {L('Komentet e Përgjithshme të Inspektimit', 'General Inspection Comments', 'Commentaires généraux du contrôle')}
                 </p>
-                <p className="text-gray-700 whitespace-pre-wrap">{data.damage_notes || (language === 'al' ? 'Nuk ka shënime specifike.' : 'No specific notes provided.')}</p>
+                <p className="text-gray-700 whitespace-pre-wrap">{data.damage_notes || (L('Nuk ka shënime specifike.', 'No specific notes provided.', 'Aucune remarque particulière.'))}</p>
               </div>
             </div>
           </div>
         )}
 
         <div className="flex justify-center gap-8 mb-6 bg-gray-50 p-3 rounded-lg border border-gray-200">
-           <div className="flex items-center gap-2 font-bold text-xs text-gray-700 uppercase tracking-wider"><CheckCircle size={16} className="text-green-500"/> {language === 'al' ? 'Kontrolluar & OK' : 'Checked & OK'}</div>
-           <div className="flex items-center gap-2 font-bold text-xs text-gray-700 uppercase tracking-wider"><AlertTriangle size={16} className="text-yellow-500"/> {language === 'al' ? 'Kujdes në të ardhmen' : 'Future Attention'}</div>
-           <div className="flex items-center gap-2 font-bold text-xs text-gray-700 uppercase tracking-wider"><XCircle size={16} className="text-red-500"/> {language === 'al' ? 'Kujdes i menjëhershëm' : 'Immediate Attention'}</div>
+           <div className="flex items-center gap-2 font-bold text-xs text-gray-700 uppercase tracking-wider"><CheckCircle size={16} className="text-green-500"/> {L('Kontrolluar & OK', 'Checked & OK', 'Contrôlé – OK')}</div>
+           <div className="flex items-center gap-2 font-bold text-xs text-gray-700 uppercase tracking-wider"><AlertTriangle size={16} className="text-yellow-500"/> {L('Kujdes në të ardhmen', 'Future Attention', 'À surveiller')}</div>
+           <div className="flex items-center gap-2 font-bold text-xs text-gray-700 uppercase tracking-wider"><XCircle size={16} className="text-red-500"/> {L('Kujdes i menjëhershëm', 'Immediate Attention', 'Intervention immédiate')}</div>
         </div>
 
         <div className="space-y-6">
@@ -178,9 +179,7 @@ export default function InspectionReport() {
 
         <div className="mt-12 pt-6 border-t-2 border-gray-200 text-center text-gray-400 text-xs">
           <p>
-            {language === 'al' 
-              ? 'Ky raport është vetëm për qëllime informative. Ju lutem konsultohuni me këshilltarin tuaj të shërbimit për vlerësimet e riparimit.' 
-              : 'This report is for informational purposes only. Please consult your service advisor for repair estimates.'}
+            {L('Ky raport është vetëm për qëllime informative. Ju lutem konsultohuni me këshilltarin tuaj të shërbimit për vlerësimet e riparimit.', 'This report is for informational purposes only. Please consult your service advisor for repair estimates.', 'Ce rapport est fourni à titre informatif. Demandez un devis de réparation à votre conseiller technique.')}
           </p>
         </div>
       </div>

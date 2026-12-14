@@ -7,6 +7,7 @@ import { translations } from '../translations';
 import { useToast, EmptyState, CardSkeleton } from '../components/ui';
 import { vehicleName } from '../lib/vehicle';
 import { formatMoney, formatDate } from '../lib/format'; 
+import { L } from '../lib/i18n';
 
 const CAR_DIAGRAMS = {
   'Sedan': '/Sedan.png',
@@ -131,7 +132,7 @@ export default function Inspections() {
   };
 
   const handleBodyTypeChange = (e) => {
-    const confirmMsg = language === 'al' ? "Ndryshimi i formës do të fshijë vizatimin. Vazhdo?" : "Changing car shape clears drawing. Continue?";
+    const confirmMsg = L("Ndryshimi i formës do të fshijë vizatimin. Vazhdo?", "Changing car shape clears drawing. Continue?", "Changer la silhouette du véhicule efface le dessin. Continuer ?");
     if (damageImage && !window.confirm(confirmMsg)) return;
     setBodyType(e.target.value);
     clearCanvas(); 
@@ -168,7 +169,7 @@ export default function Inspections() {
       await supabase.from('workshops').update({ inspection_template: editingTemplate }).eq('id', workshopId);
       setInspectionTemplate(editingTemplate);
       setShowTemplateEditor(false);
-      toast.success(language === 'al' ? 'Modeli i inspektimit u ruajt me sukses!' : 'Inspection template saved successfully!');
+      toast.success(L('Modeli i inspektimit u ruajt me sukses!', 'Inspection template saved successfully!', 'Modèle de contrôle enregistré !'));
     } catch (error) {
       toast.error("Error: " + error.message);
     }
@@ -234,7 +235,7 @@ export default function Inspections() {
   };
 
   const handleDeleteItem = async (catIdx, itemIdx) => {
-    if(!window.confirm(language === 'al' ? 'Fshi këtë rresht përgjithmonë?' : 'Delete this item permanently?')) return;
+    if(!window.confirm(L('Fshi këtë rresht përgjithmonë?', 'Delete this item permanently?', 'Supprimer définitivement ce point ?'))) return;
     const updatedTemplate = [...inspectionTemplate];
     updatedTemplate[catIdx].items.splice(itemIdx, 1);
     setInspectionTemplate(updatedTemplate);
@@ -242,7 +243,7 @@ export default function Inspections() {
   };
 
   const handleAddItem = async (catIdx) => {
-    const newItemName = window.prompt(language === 'al' ? 'Shkruaj emrin e pjesës së re:' : 'Enter new item name:');
+    const newItemName = window.prompt(L('Shkruaj emrin e pjesës së re:', 'Enter new item name:', 'Nom du nouveau point :'));
     if(!newItemName || !newItemName.trim()) return;
 
     const updatedTemplate = [...inspectionTemplate];
@@ -269,14 +270,14 @@ export default function Inspections() {
   }
 
   async function handleDelete(id) {
-    if (window.confirm(language === 'al' ? "Fshi këtë raport?" : "Delete this report?")) {
+    if (window.confirm(L("Fshi këtë raport?", "Delete this report?", "Supprimer ce rapport ?"))) {
       await supabase.from('inspections').delete().eq('id', id); fetchData();
     }
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!selectedCarId) return toast.error(language === 'al' ? 'Ju lutem zgjidhni një veturë.' : 'Please select a car.');
+    if (!selectedCarId) return toast.error(L('Ju lutem zgjidhni një veturë.', 'Please select a car.', 'Veuillez sélectionner un véhicule.'));
     
     try {
       const payload = {
@@ -288,23 +289,23 @@ export default function Inspections() {
       else await supabase.from('inspections').insert([payload]);
 
       handleCancel(); fetchData(); 
-    } catch (error) { toast.error((language === 'al' ? 'Gabim gjatë ruajtjes: ' : 'Error saving inspection: ') + error.message); }
+    } catch (error) { toast.error((L('Gabim gjatë ruajtjes: ', 'Error saving inspection: ', 'Erreur lors de l’enregistrement du contrôle : ')) + error.message); }
   }
 
   return (
     <div className="page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t.inspections || (language === 'al' ? 'Inspektimet e Veturave' : 'Vehicle Inspections')}</h1>
-          <p className="page-subtitle">{language === 'al' ? 'Raporte dixhitale të inspektimit të shumëfishtë' : 'Digital multi-point inspection reports'}</p>
+          <h1 className="page-title">{t.inspections || (L('Inspektimet e Veturave', 'Vehicle Inspections', 'Contrôles des véhicules'))}</h1>
+          <p className="page-subtitle">{L('Raporte dixhitale të inspektimit të shumëfishtë', 'Digital multi-point inspection reports', 'Rapports de contrôle multipoints numériques')}</p>
         </div>
         {!showForm && !showTemplateEditor && (
           <div className="flex gap-2 w-full md:w-auto">
             <button onClick={() => setShowTemplateEditor(true)} className="btn btn-secondary flex-1 md:flex-none">
-              <Settings size={16} /> {language === 'al' ? 'Kategoritë' : 'Checklist items'}
+              <Settings size={16} /> {L('Kategoritë', 'Checklist items', 'Points de contrôle')}
             </button>
             <button onClick={() => setShowForm(true)} className="btn btn-primary flex-1 md:flex-none">
-              <Plus size={16} /> {language === 'al' ? 'Inspektim i ri' : 'New inspection'}
+              <Plus size={16} /> {L('Inspektim i ri', 'New inspection', 'Nouveau contrôle')}
             </button>
           </div>
         )}
@@ -314,8 +315,8 @@ export default function Inspections() {
         <div className="bg-white rounded-xl shadow-xl border border-gray-200 mb-8 overflow-hidden animate-fade-in max-w-4xl mx-auto">
           <div className="bg-gray-900 text-white p-6 flex justify-between items-center">
             <div>
-              <h2 className="text-xl font-semibold">{language === 'al' ? 'Menaxho Listën e Inspektimit' : 'Manage Inspection Checklist'}</h2>
-              <p className="text-sm text-gray-400 mt-1">{language === 'al' ? 'Krijo listën tënde të personalizuar të pjesëve që duhet të kontrollohen gjithmonë.' : 'Create your custom checklist of items that must be checked.'}</p>
+              <h2 className="text-xl font-semibold">{L('Menaxho Listën e Inspektimit', 'Manage Inspection Checklist', 'Gérer la liste de contrôle')}</h2>
+              <p className="text-sm text-gray-400 mt-1">{L('Krijo listën tënde të personalizuar të pjesëve që duhet të kontrollohen gjithmonë.', 'Create your custom checklist of items that must be checked.', 'Créez votre propre liste des points à contrôler.')}</p>
             </div>
             <button onClick={() => setShowTemplateEditor(false)} className="text-gray-400 hover:text-white"><X size={24}/></button>
           </div>
@@ -344,19 +345,19 @@ export default function Inspections() {
                     </div>
                   ))}
                   <button onClick={() => addItemToCategory(catIdx)} className="ml-4 mt-2 text-sm text-blue-600 font-bold hover:underline flex items-center gap-1">
-                    <Plus size={14}/> {language === 'al' ? 'Shto Pjesë për Kontroll' : 'Add Item'}
+                    <Plus size={14}/> {L('Shto Pjesë për Kontroll', 'Add Item', 'Ajouter un point')}
                   </button>
                 </div>
               </div>
             ))}
             
             <button onClick={addCategory} className="w-full py-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 font-bold hover:bg-gray-100 hover:border-gray-400 transition-all flex justify-center items-center gap-2">
-              <Plus size={20}/> {language === 'al' ? 'Shto një Kategori të re (psh. Motorri, Gomat)' : 'Add new Category'}
+              <Plus size={20}/> {L('Shto një Kategori të re (psh. Motorri, Gomat)', 'Add new Category', 'Ajouter une catégorie')}
             </button>
 
             <div className="flex justify-end pt-4 border-t">
               <button onClick={saveTemplate} className="btn btn-primary">
-                <Save size={20}/> {language === 'al' ? 'Ruaj Ndryshimet' : 'Save Template'}
+                <Save size={20}/> {L('Ruaj Ndryshimet', 'Save Template', 'Enregistrer le modèle')}
               </button>
             </div>
           </div>
@@ -369,8 +370,8 @@ export default function Inspections() {
             <h2 className="text-xl md:text-2xl font-semibold flex items-center gap-3">
               <ClipboardCheck size={28} className="text-blue-400" /> 
               {editingId 
-                ? (language === 'al' ? 'Ndrysho Raportin' : 'Edit Inspection Report') 
-                : (language === 'al' ? 'Raporti i Inspektimit' : 'Vehicle Inspection Report')}
+                ? (L('Ndrysho Raportin', 'Edit Inspection Report', 'Modifier le rapport de contrôle')) 
+                : (L('Raporti i Inspektimit', 'Vehicle Inspection Report', 'Rapport de contrôle du véhicule'))}
             </h2>
             <button onClick={handleCancel} className="text-gray-400 hover:text-white transition-colors"><X size={24}/></button>
           </div>
@@ -378,30 +379,30 @@ export default function Inspections() {
           <form onSubmit={handleSubmit} className="p-4 md:p-8">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 border-b pb-8">
               <div className="md:col-span-2">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{language === 'al' ? 'Vetura & Klienti' : 'Vehicle & Client'}</label>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{L('Vetura & Klienti', 'Vehicle & Client', 'Véhicule et client')}</label>
                 <select required className="w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                   value={selectedCarId} onChange={e => setSelectedCarId(e.target.value)}>
-                  <option value="">{language === 'al' ? '-- Zgjidh Veturën --' : '-- Choose Car --'}</option>
+                  <option value="">{L('-- Zgjidh Veturën --', '-- Choose Car --', '-- Choisir un véhicule --')}</option>
                   {cars.map(c => <option key={c.id} value={c.id}>{c.clients?.full_name} - {c.make} {c.model} [{c.plate}]</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{language === 'al' ? 'Këshilltari' : 'Advisor'}</label>
-                <input className="w-full p-3 border rounded-lg outline-none" placeholder={language === 'al' ? 'Emri' : 'Name'} value={advisor} onChange={e => setAdvisor(e.target.value)} />
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{L('Këshilltari', 'Advisor', 'Conseiller')}</label>
+                <input className="w-full p-3 border rounded-lg outline-none" placeholder={L('Emri', 'Name', 'Nom')} value={advisor} onChange={e => setAdvisor(e.target.value)} />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{language === 'al' ? 'Tekniku' : 'Technician'}</label>
-                <input required className="w-full p-3 border rounded-lg outline-none" placeholder={language === 'al' ? 'Emri' : 'Name'} value={technician} onChange={e => setTechnician(e.target.value)} />
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{L('Tekniku', 'Technician', 'Technicien')}</label>
+                <input required className="w-full p-3 border rounded-lg outline-none" placeholder={L('Emri', 'Name', 'Nom')} value={technician} onChange={e => setTechnician(e.target.value)} />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{language === 'al' ? 'Kilometrazhi' : 'Odometer'}</label>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{L('Kilometrazhi', 'Odometer', 'Kilométrage')}</label>
                 <input className="w-full p-3 border rounded-lg outline-none" placeholder="e.g. 150,000 km" value={odometer} onChange={e => setOdometer(e.target.value)} />
               </div>
             </div>
 
             <div className="mt-8 border rounded-xl overflow-hidden shadow-sm mb-8">
                <div className="bg-gray-100 border-b p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                 <h3 className="text-lg font-semibold text-gray-800">{language === 'al' ? 'Dëmtimet e Karrocerisë (Vizatoni problemet)' : 'Body Damage (Draw to mark issues)'}</h3>
+                 <h3 className="text-lg font-semibold text-gray-800">{L('Dëmtimet e Karrocerisë (Vizatoni problemet)', 'Body Damage (Draw to mark issues)', 'Dommages carrosserie (dessinez pour signaler)')}</h3>
                  
                  <div className="flex items-center gap-4 w-full md:w-auto">
                    <select className="flex-1 md:flex-none p-2 border border-gray-300 rounded text-sm outline-none bg-white font-bold text-gray-700" value={bodyType} onChange={handleBodyTypeChange}>
@@ -411,7 +412,7 @@ export default function Inspections() {
                    </select>
 
                    <button type="button" onClick={clearCanvas} className="flex items-center justify-center gap-1 text-sm text-red-600 font-bold bg-red-50 px-3 py-2 rounded hover:bg-red-100 transition-colors">
-                     <Eraser size={16}/> {language === 'al' ? 'Fshi' : 'Clear'}
+                     <Eraser size={16}/> {L('Fshi', 'Clear', 'Effacer')}
                    </button>
                  </div>
                </div>
@@ -430,10 +431,10 @@ export default function Inspections() {
                  </div>
 
                  <div className="flex-1">
-                   <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{language === 'al' ? 'Shënime të Përgjithshme' : 'General Comments'}</label>
+                   <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{L('Shënime të Përgjithshme', 'General Comments', 'Commentaires généraux')}</label>
                    <textarea 
                      className="w-full p-4 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 min-h-[250px] md:min-h-full"
-                     placeholder={language === 'al' ? 'Shëno ndonjë dëmtim specifik ose shënime këtu...' : 'Note any specific damage or notes here...'}
+                     placeholder={L('Shëno ndonjë dëmtim specifik ose shënime këtu...', 'Note any specific damage or notes here...', 'Notez ici les dommages ou remarques particulières…')}
                      value={damageNotes} onChange={e => setDamageNotes(e.target.value)}
                    ></textarea>
                  </div>
@@ -441,9 +442,9 @@ export default function Inspections() {
             </div>
 
             <div className="flex flex-wrap justify-center gap-4 md:gap-6 mb-8 bg-gray-50 p-4 rounded-lg border">
-               <div className="flex items-center gap-2 font-bold text-xs md:text-sm text-gray-700"><CheckCircle size={18} className="text-green-500"/> {language === 'al' ? 'OK' : 'Checked and OK'}</div>
-               <div className="flex items-center gap-2 font-bold text-xs md:text-sm text-gray-700"><AlertTriangle size={18} className="text-yellow-500"/> {language === 'al' ? 'Kujdes / Shënim' : 'Future Attention'}</div>
-               <div className="flex items-center gap-2 font-bold text-xs md:text-sm text-gray-700"><XCircle size={18} className="text-red-500"/> {language === 'al' ? 'Duhet Rregulluar' : 'Immediate Attention'}</div>
+               <div className="flex items-center gap-2 font-bold text-xs md:text-sm text-gray-700"><CheckCircle size={18} className="text-green-500"/> {L('OK', 'Checked and OK', 'Contrôlé – OK')}</div>
+               <div className="flex items-center gap-2 font-bold text-xs md:text-sm text-gray-700"><AlertTriangle size={18} className="text-yellow-500"/> {L('Kujdes / Shënim', 'Future Attention', 'À surveiller')}</div>
+               <div className="flex items-center gap-2 font-bold text-xs md:text-sm text-gray-700"><XCircle size={18} className="text-red-500"/> {L('Duhet Rregulluar', 'Immediate Attention', 'Intervention immédiate')}</div>
             </div>
 
             <div className="space-y-6 md:space-y-8">
@@ -510,7 +511,7 @@ export default function Inspections() {
                   </div>
                   <div className="bg-gray-50 border-t p-2">
                      <button type="button" onClick={() => handleAddItem(idx)} className="text-sm font-bold text-blue-600 hover:underline flex items-center gap-1 p-2">
-                       <Plus size={16}/> {language === 'al' ? 'Shto element të ri' : 'Add new item'}
+                       <Plus size={16}/> {L('Shto element të ri', 'Add new item', 'Ajouter un point')}
                      </button>
                   </div>
                 </div>
@@ -518,11 +519,11 @@ export default function Inspections() {
             </div>
 
             <div className="mt-8 flex flex-col-reverse sm:flex-row justify-end gap-3 pt-6 border-t">
-              <button type="button" onClick={handleCancel} className="btn btn-secondary w-full sm:w-auto">{language === 'al' ? 'Anulo' : 'Cancel'}</button>
+              <button type="button" onClick={handleCancel} className="btn btn-secondary w-full sm:w-auto">{L('Anulo', 'Cancel', 'Annuler')}</button>
               <button type="submit" className="btn btn-primary w-full sm:w-auto">
                  {editingId 
-                    ? (language === 'al' ? 'Përditëso' : 'Update') 
-                    : (language === 'al' ? 'Ruaj' : 'Save')}
+                    ? (L('Përditëso', 'Update', 'Mettre à jour')) 
+                    : (L('Ruaj', 'Save', 'Enregistrer'))}
               </button>
             </div>
           </form>
@@ -534,8 +535,8 @@ export default function Inspections() {
           {!loading && inspections.length === 0 && (
             <div className="col-span-full card">
               <EmptyState icon={ClipboardCheck}
-                title={language === 'al' ? 'Nuk ka inspektime ende' : 'No inspections yet'}
-                description={language === 'al' ? 'Krijoni inspektimin e parë për një veturë.' : 'Create the first inspection for a vehicle.'} />
+                title={L('Nuk ka inspektime ende', 'No inspections yet', 'Aucun contrôle')}
+                description={L('Krijoni inspektimin e parë për një veturë.', 'Create the first inspection for a vehicle.', 'Créez le premier contrôle d’un véhicule.')} />
             </div>
           )}
           {loading ? <CardSkeleton count={3} /> : inspections.map(insp => (
@@ -550,17 +551,17 @@ export default function Inspections() {
                 </div>
                 
                 <div className="text-xs md:text-sm text-gray-600 bg-gray-50 p-3 rounded border">
-                   <p><span className="font-bold">{language === 'al' ? 'Këshilltari:' : 'Advisor:'}</span> {insp.advisor || 'N/A'}</p>
-                   <p><span className="font-bold">{language === 'al' ? 'Tekniku:' : 'Tech:'}</span> {insp.technician}</p>
+                   <p><span className="font-bold">{L('Këshilltari:', 'Advisor:', 'Conseiller :')}</span> {insp.advisor || 'N/A'}</p>
+                   <p><span className="font-bold">{L('Tekniku:', 'Tech:', 'Tech. :')}</span> {insp.technician}</p>
                 </div>
               </div>
 
               <div className="p-4 bg-gray-50 border-t flex gap-2">
                  <button onClick={() => handleEdit(insp)} className="btn btn-secondary btn-sm flex-1">
-                   <Pencil size={16}/> <span className="hidden sm:inline">{t.edit || (language === 'al' ? 'Ndrysho' : 'Edit')}</span>
+                   <Pencil size={16}/> <span className="hidden sm:inline">{t.edit || (L('Ndrysho', 'Edit', 'Modifier'))}</span>
                  </button>
                  <button onClick={() => navigate(`/inspections/${insp.id}`)} className="btn btn-secondary btn-sm flex-1">
-                   <Search size={16}/> <span className="hidden sm:inline">{language === 'al' ? 'Shiko' : 'View'}</span>
+                   <Search size={16}/> <span className="hidden sm:inline">{L('Shiko', 'View', 'Voir')}</span>
                  </button>
                  <button onClick={() => handleDelete(insp.id)} className="btn btn-danger btn-sm">
                    <Trash2 size={16}/>

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../LanguageContext';
 import InstallApp from '../components/InstallApp';
+import { L, LANGUAGES } from '../lib/i18n';
 
 const PHONE_DISPLAY = '+383 48 323 740';
 const PHONE_LINK = '+38348323740';
@@ -35,83 +36,82 @@ function PhoneFrame({ src, alt, eager }) {
 export default function LandingPage({ onLoginClick }) {
   const { language, setLanguage } = useLanguage();
   const al = language === 'al';
-  const L = (sq, en) => (al ? sq : en);
   const [menuOpen, setMenuOpen] = useState(false);
   const [shot, setShot] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
 
   const navLinks = [
-    { id: 'features', label: L('Veçoritë', 'Features') },
-    { id: 'qr', label: L('Servisi me QR', 'QR service') },
-    { id: 'how', label: L('Si funksionon', 'How it works') },
-    { id: 'install', label: L('Shkarko', 'Install') },
-    { id: 'faq', label: L('Pyetje', 'FAQ') },
-    { id: 'contact', label: L('Kontakti', 'Contact') },
+    { id: 'features', label: L('Veçoritë', 'Features', 'Fonctionnalités') },
+    { id: 'qr', label: L('Servisi me QR', 'QR service', 'Entretien avec QR') },
+    { id: 'how', label: L('Si funksionon', 'How it works', 'Comment ça marche') },
+    { id: 'install', label: L('Shkarko', 'Install', 'Installer') },
+    { id: 'faq', label: L('Pyetje', 'FAQ', 'FAQ') },
+    { id: 'contact', label: L('Kontakti', 'Contact', 'Contact') },
   ];
 
   const features = [
-    { icon: FileText, title: L('Punë dhe fatura', 'Jobs & invoices'), desc: L('Fletë pune me punë dore dhe pjesë. Printoni faturën ose dërgojeni në WhatsApp me një klik.', 'Job cards with labour and parts. Print the invoice or send it on WhatsApp in one click.') },
-    { icon: Receipt, title: L('Fatura të rregullta', 'Regular (fiscal) invoices'), desc: L('Nr. fiskal, nr. unik dhe TVSH për ju dhe blerësin, me numërim të veçantë çdo muaj (01/102026…).', 'Fiscal, unique and VAT numbers for you and the buyer, with separate monthly numbering (01/102026…).') },
-    { icon: QrCode, title: L('Historia e servisit me QR', 'Service history with QR'), desc: L('Një QR i përhershëm për çdo veturë. Klienti skanon dhe sheh çfarë u ndërrua dhe kur i skadon servisi.', 'One permanent QR per vehicle. The customer scans it and sees what was changed and when service is due.') },
-    { icon: Package, title: L('Stoku i pjesëve', 'Parts inventory'), desc: L('Kërkim sipas numrit të pjesës, stoku i ulët dhe marzha e fitimit për çdo artikull.', 'Search by part number, spot low stock and see the margin on every item.') },
-    { icon: ClipboardCheck, title: L('Inspektime', 'Inspections'), desc: L('Shënoni dëmtimet mbi diagramin e veturës në tabletë, para klientit.', 'Mark damage on the vehicle diagram on a tablet, in front of the customer.') },
-    { icon: CalendarDays, title: L('Takimet', 'Appointments'), desc: L('Kalendar i thjeshtë për vizitat e ardhshme të klientëve.', 'A simple calendar for upcoming customer visits.') },
-    { icon: BarChart3, title: L('Raporte financiare', 'Financial reports'), desc: L('Të ardhurat, kostoja e pjesëve dhe shpenzimet sipas muajit dhe vitit.', 'Revenue, parts cost and expenses by month and year.') },
-    { icon: WifiOff, title: L('Punon edhe offline', 'Works offline'), desc: L('Pa internet vazhdoni punën; gjithçka sinkronizohet kur lidheni sërish. Kopje rezervë me një klik.', 'Keep working without internet; everything syncs when you are back. One-click backups.') },
+    { icon: FileText, title: L('Punë dhe fatura', 'Jobs & invoices', 'Interventions et factures'), desc: L('Fletë pune me punë dore dhe pjesë. Printoni faturën ose dërgojeni në WhatsApp me një klik.', 'Job cards with labour and parts. Print the invoice or send it on WhatsApp in one click.', 'Ordres de réparation avec main-d’œuvre et pièces. Imprimez la facture ou envoyez-la sur WhatsApp en un clic.') },
+    { icon: Receipt, title: L('Fatura të rregullta', 'Regular (fiscal) invoices', 'Factures numérotées (fiscales)'), desc: L('Nr. fiskal, nr. unik dhe TVSH për ju dhe blerësin, me numërim të veçantë çdo muaj (01/102026…).', 'Fiscal, unique and VAT numbers for you and the buyer, with separate monthly numbering (01/102026…).', 'Numéros fiscal, unique et de TVA pour vous et l’acheteur, avec une numérotation mensuelle distincte (01/102026…).') },
+    { icon: QrCode, title: L('Historia e servisit me QR', 'Service history with QR', 'Historique d’entretien avec QR'), desc: L('Një QR i përhershëm për çdo veturë. Klienti skanon dhe sheh çfarë u ndërrua dhe kur i skadon servisi.', 'One permanent QR per vehicle. The customer scans it and sees what was changed and when service is due.', 'Un QR permanent par véhicule. Le client le scanne et voit ce qui a été remplacé et quand le prochain entretien est dû.') },
+    { icon: Package, title: L('Stoku i pjesëve', 'Parts inventory', 'Stock de pièces'), desc: L('Kërkim sipas numrit të pjesës, stoku i ulët dhe marzha e fitimit për çdo artikull.', 'Search by part number, spot low stock and see the margin on every item.', 'Recherche par référence, alerte de stock faible et marge sur chaque article.') },
+    { icon: ClipboardCheck, title: L('Inspektime', 'Inspections', 'Contrôles'), desc: L('Shënoni dëmtimet mbi diagramin e veturës në tabletë, para klientit.', 'Mark damage on the vehicle diagram on a tablet, in front of the customer.', 'Signalez les dommages sur le schéma du véhicule, sur tablette, devant le client.') },
+    { icon: CalendarDays, title: L('Takimet', 'Appointments', 'Rendez-vous'), desc: L('Kalendar i thjeshtë për vizitat e ardhshme të klientëve.', 'A simple calendar for upcoming customer visits.', 'Un calendrier simple pour les prochaines visites des clients.') },
+    { icon: BarChart3, title: L('Raporte financiare', 'Financial reports', 'Rapports financiers'), desc: L('Të ardhurat, kostoja e pjesëve dhe shpenzimet sipas muajit dhe vitit.', 'Revenue, parts cost and expenses by month and year.', 'Chiffre d’affaires, coût des pièces et dépenses par mois et par année.') },
+    { icon: WifiOff, title: L('Punon edhe offline', 'Works offline', 'Fonctionne hors ligne'), desc: L('Pa internet vazhdoni punën; gjithçka sinkronizohet kur lidheni sërish. Kopje rezervë me një klik.', 'Keep working without internet; everything syncs when you are back. One-click backups.', 'Continuez à travailler sans Internet ; tout se synchronise au retour de la connexion. Sauvegardes en un clic.') },
   ];
 
   const gallery = [
-    { img: '/screens/ballina.webp', t: L('Ballina', 'Dashboard'), d: L('Të ardhurat e ditës, punët e hapura dhe muaji me një shikim.', 'Today’s revenue, open jobs and the month at a glance.') },
-    { img: '/screens/punet.webp', t: L('Punët', 'Jobs'), d: L('Ndiqni çdo riparim nga “në pritje” deri te “përfunduar”.', 'Track every repair from pending to completed.') },
-    { img: '/screens/fatura.webp', t: L('Fatura e rregullt', 'Regular invoice'), d: L('Nr. fiskal, nr. unik dhe TVSH për ju dhe blerësin, me numërim të veçantë çdo muaj.', 'Fiscal, unique and VAT numbers for you and the buyer, with monthly numbering.') },
-    { img: '/screens/servisi-qr.webp', t: L('Servisi & QR', 'Service & QR'), d: L('Çfarë u ndërrua, në sa km, dhe kur skadon çdo pjesë.', 'What was changed, at what mileage, and when each item is due.') },
-    { img: '/screens/inventari.webp', t: L('Inventari', 'Inventory'), d: L('Sasitë, kostot e blerjes dhe marzhet.', 'Stock levels, purchase costs and margins.') },
-    { img: '/screens/raportet.webp', t: L('Raportet', 'Reports'), d: L('Të ardhurat dhe shpenzimet sipas ditës dhe muajit.', 'Income and expenses by day and month.') },
-    { img: '/screens/klientet.webp', t: L('Klientët', 'Clients'), d: L('Kontaktet dhe veturat e çdo klienti, edhe klientë biznes.', 'Contact details and vehicles for every customer, including businesses.') },
+    { img: '/screens/ballina.webp', t: L('Ballina', 'Dashboard', 'Tableau de bord'), d: L('Të ardhurat e ditës, punët e hapura dhe muaji me një shikim.', 'Today’s revenue, open jobs and the month at a glance.', 'Le chiffre d’affaires du jour, les interventions en cours et le mois en un coup d’œil.') },
+    { img: '/screens/punet.webp', t: L('Punët', 'Jobs', 'Interventions'), d: L('Ndiqni çdo riparim nga “në pritje” deri te “përfunduar”.', 'Track every repair from pending to completed.', 'Suivez chaque réparation, de l’attente à la fin des travaux.') },
+    { img: '/screens/fatura.webp', t: L('Fatura e rregullt', 'Regular invoice', 'Facture numérotée'), d: L('Nr. fiskal, nr. unik dhe TVSH për ju dhe blerësin, me numërim të veçantë çdo muaj.', 'Fiscal, unique and VAT numbers for you and the buyer, with monthly numbering.', 'Numéros fiscal, unique et de TVA pour vous et l’acheteur, avec numérotation mensuelle.') },
+    { img: '/screens/servisi-qr.webp', t: L('Servisi & QR', 'Service & QR', 'Entretien et QR'), d: L('Çfarë u ndërrua, në sa km, dhe kur skadon çdo pjesë.', 'What was changed, at what mileage, and when each item is due.', 'Ce qui a été remplacé, à quel kilométrage, et quand chaque élément est dû.') },
+    { img: '/screens/inventari.webp', t: L('Inventari', 'Inventory', 'Stock'), d: L('Sasitë, kostot e blerjes dhe marzhet.', 'Stock levels, purchase costs and margins.', 'Niveaux de stock, prix d’achat et marges.') },
+    { img: '/screens/raportet.webp', t: L('Raportet', 'Reports', 'Rapports'), d: L('Të ardhurat dhe shpenzimet sipas ditës dhe muajit.', 'Income and expenses by day and month.', 'Recettes et dépenses par jour et par mois.') },
+    { img: '/screens/klientet.webp', t: L('Klientët', 'Clients', 'Clients'), d: L('Kontaktet dhe veturat e çdo klienti, edhe klientë biznes.', 'Contact details and vehicles for every customer, including businesses.', 'Coordonnées et véhicules de chaque client, professionnels compris.') },
   ];
 
   const steps = [
-    { icon: Phone, title: L('Na kontaktoni', 'Contact us'), desc: L('Na telefononi ose shkruani në WhatsApp. Ju tregojmë aplikacionin.', 'Call or message us on WhatsApp. We show you the app.') },
-    { icon: UserPlus, title: L('Ju hapim llogarinë', 'We open your account'), desc: L('Me logon dhe të dhënat e ofiçinës suaj, gati për provë falas.', 'With your logo and workshop details, ready for a free trial.') },
-    { icon: Wrench, title: L('Filloni punën', 'Start working'), desc: L('Fletë pune, fatura, stok dhe QR për çdo veturë — nga dita e parë.', 'Job cards, invoices, stock and a QR for every vehicle — from day one.') },
+    { icon: Phone, title: L('Na kontaktoni', 'Contact us', 'Contactez-nous'), desc: L('Na telefononi ose shkruani në WhatsApp. Ju tregojmë aplikacionin.', 'Call or message us on WhatsApp. We show you the app.', 'Appelez-nous ou écrivez-nous sur WhatsApp. Nous vous présentons l’application.') },
+    { icon: UserPlus, title: L('Ju hapim llogarinë', 'We open your account', 'Nous ouvrons votre compte'), desc: L('Me logon dhe të dhënat e ofiçinës suaj, gati për provë falas.', 'With your logo and workshop details, ready for a free trial.', 'Avec votre logo et les informations de votre garage, prêt pour un essai gratuit.') },
+    { icon: Wrench, title: L('Filloni punën', 'Start working', 'Commencez à travailler'), desc: L('Fletë pune, fatura, stok dhe QR për çdo veturë — nga dita e parë.', 'Job cards, invoices, stock and a QR for every vehicle — from day one.', 'Ordres de réparation, factures, stock et un QR pour chaque véhicule, dès le premier jour.') },
   ];
 
   const installGuides = [
     {
-      icon: Smartphone, title: 'iPhone / iPad', note: L('Vetëm me Safari', 'Safari only'),
+      icon: Smartphone, title: 'iPhone / iPad', note: L('Vetëm me Safari', 'Safari only', 'Safari uniquement'),
       steps: [
-        <>{L('Hapni', 'Open')} <b>Safari</b> {L('dhe shkoni te kjo faqe', 'and go to this page')}</>,
-        <>{L('Prekni butonin', 'Tap the')} <Share size={15} className="inline -mt-0.5 text-blue-600" /> <b>{L('Ndaj (Share)', 'Share')}</b> {L('poshtë në mes', 'button at the bottom')}</>,
-        <>{L('Rrëshqitni poshtë dhe prekni', 'Scroll down and tap')} <PlusSquare size={15} className="inline -mt-0.5" /> <b>{L('Shto në ekranin bazë', 'Add to Home Screen')}</b></>,
-        <>{L('Prekni', 'Tap')} <b>{L('Shto (Add)', 'Add')}</b> {L('lart djathtas', 'in the top right')}</>,
+        <>{L('Hapni', 'Open', 'Ouvrez')} <b>Safari</b> {L('dhe shkoni te kjo faqe', 'and go to this page', 'et allez sur cette page')}</>,
+        <>{L('Prekni butonin', 'Tap the', 'Touchez le bouton')} <Share size={15} className="inline -mt-0.5 text-blue-600" /> <b>{L('Ndaj (Share)', 'Share', 'Partager')}</b> {L('poshtë në mes', 'button at the bottom', 'en bas de l’écran')}</>,
+        <>{L('Rrëshqitni poshtë dhe prekni', 'Scroll down and tap', 'Faites défiler et touchez')} <PlusSquare size={15} className="inline -mt-0.5" /> <b>{L('Shto në ekranin bazë', 'Add to Home Screen', 'Sur l’écran d’accueil')}</b></>,
+        <>{L('Prekni', 'Tap', 'Touchez')} <b>{L('Shto (Add)', 'Add', 'Ajouter')}</b> {L('lart djathtas', 'in the top right', 'en haut à droite')}</>,
       ],
     },
     {
-      icon: Smartphone, title: 'Android', note: L('Me Chrome', 'With Chrome'),
+      icon: Smartphone, title: 'Android', note: L('Me Chrome', 'With Chrome', 'Avec Chrome'),
       steps: [
-        <>{L('Hapni', 'Open')} <b>Chrome</b> {L('dhe shkoni te kjo faqe', 'and go to this page')}</>,
-        <>{L('Prekni', 'Tap')} <Download size={15} className="inline -mt-0.5 text-blue-600" /> <b>{L('Shkarko aplikacionin', 'Install the app')}</b></>,
-        <>{L('Ose: menyja', 'Or: the')} <MoreVertical size={15} className="inline -mt-0.5" /> {L('lart djathtas →', 'menu (top right) →')} <b>{L('Instalo aplikacionin', 'Install app')}</b></>,
-        <>{L('Prekni', 'Tap')} <b>{L('Instalo', 'Install')}</b></>,
+        <>{L('Hapni', 'Open', 'Ouvrez')} <b>Chrome</b> {L('dhe shkoni te kjo faqe', 'and go to this page', 'et allez sur cette page')}</>,
+        <>{L('Prekni', 'Tap', 'Touchez')} <Download size={15} className="inline -mt-0.5 text-blue-600" /> <b>{L('Shkarko aplikacionin', 'Install the app', 'Installer l’application')}</b></>,
+        <>{L('Ose: menyja', 'Or: the', 'Ou : le menu')} <MoreVertical size={15} className="inline -mt-0.5" /> {L('lart djathtas →', 'menu (top right) →', '(en haut à droite) →')} <b>{L('Instalo aplikacionin', 'Install app', 'Installer l’application')}</b></>,
+        <>{L('Prekni', 'Tap', 'Touchez')} <b>{L('Instalo', 'Install', 'Installer')}</b></>,
       ],
     },
     {
-      icon: Monitor, title: L('Kompjuter', 'Computer'), note: 'Chrome / Edge',
+      icon: Monitor, title: L('Kompjuter', 'Computer', 'Ordinateur'), note: 'Chrome / Edge',
       steps: [
-        <>{L('Hapni këtë faqe në', 'Open this page in')} <b>Chrome</b> {L('ose', 'or')} <b>Edge</b></>,
-        <>{L('Klikoni', 'Click')} <Download size={15} className="inline -mt-0.5 text-blue-600" /> <b>{L('Shkarko aplikacionin', 'Install the app')}</b> {L('ose ikonën e instalimit në shiritin e adresës', 'or the install icon in the address bar')}</>,
-        <>{L('Klikoni', 'Click')} <b>{L('Instalo', 'Install')}</b></>,
-        <>{L('Aplikacioni hapet në dritaren e vet, me ikonë në desktop', 'The app opens in its own window, with a desktop icon')}</>,
+        <>{L('Hapni këtë faqe në', 'Open this page in', 'Ouvrez cette page dans')} <b>Chrome</b> {L('ose', 'or', 'ou')} <b>Edge</b></>,
+        <>{L('Klikoni', 'Click', 'Cliquez sur')} <Download size={15} className="inline -mt-0.5 text-blue-600" /> <b>{L('Shkarko aplikacionin', 'Install the app', 'Installer l’application')}</b> {L('ose ikonën e instalimit në shiritin e adresës', 'or the install icon in the address bar', 'ou sur l’icône d’installation dans la barre d’adresse')}</>,
+        <>{L('Klikoni', 'Click', 'Cliquez sur')} <b>{L('Instalo', 'Install', 'Installer')}</b></>,
+        <>{L('Aplikacioni hapet në dritaren e vet, me ikonë në desktop', 'The app opens in its own window, with a desktop icon', 'L’application s’ouvre dans sa propre fenêtre, avec une icône sur le bureau')}</>,
       ],
     },
   ];
   const faqs = [
-    { q: L('A duhet të instaloj diçka?', 'Do I need to install anything?'), a: L('Jo. GarageData hapet në shfletues në kompjuter, tabletë ose telefon. Me butonin “Shkarko aplikacionin” e instaloni në kompjuter ose telefon dhe hapet si aplikacion, me ikonën e vet. Hapat për iPhone, Android dhe kompjuter i gjeni te pjesa “Shkarko aplikacionin” më lart.', 'No. GarageData runs in the browser on a computer, tablet or phone. With the “Install the app” button it installs on a computer or phone and opens like an app, with its own icon. The steps for iPhone, Android and computer are in the “Install the app” section above.') },
-    { q: L('Çfarë ndodh kur nuk ka internet?', 'What happens without internet?'), a: L('Vazhdoni të punoni normalisht. Ndryshimet ruhen në pajisje dhe sinkronizohen automatikisht kur kthehet interneti.', 'You keep working normally. Changes are stored on the device and sync automatically when the connection is back.') },
-    { q: L('A janë të sigurta të dhënat e mia?', 'Is my data safe?'), a: L('Çdo ofiçinë sheh vetëm të dhënat e veta. Të dhënat ruhen në server të sigurt dhe mund të shkarkoni kopje rezervë kurdo.', 'Each workshop sees only its own data. Data is stored on secure servers and you can download a backup at any time.') },
-    { q: L('Si funksionon QR kodi i veturës?', 'How does the vehicle QR code work?'), a: L('Printoni një herë stikerin për veturën. Sa herë që regjistroni servis të ri, faqja e QR përditësohet vetë — pa printuar QR të ri.', 'Print the sticker once per vehicle. Every time you record a new service, the QR page updates itself — no new QR needed.') },
-    { q: L('A mund të lëshoj fatura të rregullta me nr. fiskal?', 'Can I issue regular invoices with a fiscal number?'), a: L('Po. Plotësoni nr. fiskal, nr. unik dhe TVSH te Cilësimet dhe te klientët biznes. Faturat e rregullta kanë numërim të veçantë çdo muaj.', 'Yes. Fill in your fiscal, unique and VAT numbers in Settings and for business clients. Regular invoices get their own monthly numbering.') },
-    { q: L('Sa kushton?', 'How much does it cost?'), a: L('Fillimisht e provoni falas. Pastaj ju ofrojmë një çmim sipas madhësisë së ofiçinës — na kontaktoni në telefon ose WhatsApp.', 'You try it free first. After that we offer a price based on the size of your workshop — call or message us on WhatsApp.') },
+    { q: L('A duhet të instaloj diçka?', 'Do I need to install anything?', 'Dois-je installer quelque chose ?'), a: L('Jo. GarageData hapet në shfletues në kompjuter, tabletë ose telefon. Me butonin “Shkarko aplikacionin” e instaloni në kompjuter ose telefon dhe hapet si aplikacion, me ikonën e vet. Hapat për iPhone, Android dhe kompjuter i gjeni te pjesa “Shkarko aplikacionin” më lart.', 'No. GarageData runs in the browser on a computer, tablet or phone. With the “Install the app” button it installs on a computer or phone and opens like an app, with its own icon. The steps for iPhone, Android and computer are in the “Install the app” section above.', 'Non. GarageData fonctionne dans le navigateur, sur ordinateur, tablette ou téléphone. Avec le bouton « Installer l’application », il s’installe sur l’ordinateur ou le téléphone et s’ouvre comme une application, avec sa propre icône. Les étapes pour iPhone, Android et ordinateur se trouvent dans la section « Installer l’application » ci-dessus.') },
+    { q: L('Çfarë ndodh kur nuk ka internet?', 'What happens without internet?', 'Que se passe-t-il sans Internet ?'), a: L('Vazhdoni të punoni normalisht. Ndryshimet ruhen në pajisje dhe sinkronizohen automatikisht kur kthehet interneti.', 'You keep working normally. Changes are stored on the device and sync automatically when the connection is back.', 'Vous continuez à travailler normalement. Les modifications sont enregistrées sur l’appareil et se synchronisent automatiquement au retour de la connexion.') },
+    { q: L('A janë të sigurta të dhënat e mia?', 'Is my data safe?', 'Mes données sont-elles en sécurité ?'), a: L('Çdo ofiçinë sheh vetëm të dhënat e veta. Të dhënat ruhen në server të sigurt dhe mund të shkarkoni kopje rezervë kurdo.', 'Each workshop sees only its own data. Data is stored on secure servers and you can download a backup at any time.', 'Chaque garage ne voit que ses propres données. Elles sont stockées sur des serveurs sécurisés et vous pouvez télécharger une sauvegarde à tout moment.') },
+    { q: L('Si funksionon QR kodi i veturës?', 'How does the vehicle QR code work?', 'Comment fonctionne le QR code du véhicule ?'), a: L('Printoni një herë stikerin për veturën. Sa herë që regjistroni servis të ri, faqja e QR përditësohet vetë — pa printuar QR të ri.', 'Print the sticker once per vehicle. Every time you record a new service, the QR page updates itself — no new QR needed.', 'Imprimez l’autocollant une fois par véhicule. À chaque nouvel entretien enregistré, la page du QR se met à jour toute seule, sans nouveau QR.') },
+    { q: L('A mund të lëshoj fatura të rregullta me nr. fiskal?', 'Can I issue regular invoices with a fiscal number?', 'Puis-je émettre des factures conformes avec mes numéros d’entreprise ?'), a: L('Po. Plotësoni nr. fiskal, nr. unik dhe TVSH te Cilësimet dhe te klientët biznes. Faturat e rregullta kanë numërim të veçantë çdo muaj.', 'Yes. Fill in your fiscal, unique and VAT numbers in Settings and for business clients. Regular invoices get their own monthly numbering.', 'Oui. Renseignez vos identifiants (numéro fiscal ou SIREN/SIRET et n° de TVA) dans les Paramètres et pour vos clients professionnels. Les factures numérotées ont leur propre numérotation mensuelle.') },
+    { q: L('Sa kushton?', 'How much does it cost?', 'Combien ça coûte ?'), a: L('Fillimisht e provoni falas. Pastaj ju ofrojmë një çmim sipas madhësisë së ofiçinës — na kontaktoni në telefon ose WhatsApp.', 'You try it free first. After that we offer a price based on the size of your workshop — call or message us on WhatsApp.', 'Vous l’essayez d’abord gratuitement. Ensuite, nous vous proposons un prix selon la taille de votre garage : appelez-nous ou écrivez-nous sur WhatsApp.') },
   ];
 
   return (
@@ -127,10 +127,13 @@ export default function LandingPage({ onLoginClick }) {
             {navLinks.map(l => <a key={l.id} href={`#${l.id}`} className="hover:text-gray-900 transition-colors">{l.label}</a>)}
           </nav>
           <div className="flex items-center gap-2">
-            <button onClick={() => setLanguage(al ? 'en' : 'al')} className="btn btn-ghost btn-sm font-code" aria-label="Language">{al ? 'EN' : 'SQ'}</button>
-            <InstallApp al={al} className="btn btn-ghost hidden md:inline-flex" label={L('Shkarko', 'Install')} />
-            <a href="#contact" className="btn btn-secondary hidden sm:inline-flex">{L('Provë falas', 'Free trial')}</a>
-            <button onClick={onLoginClick} className="btn btn-primary">{L('Kyçu', 'Log in')}</button>
+            <select value={language} onChange={e => setLanguage(e.target.value)} aria-label="Language"
+              className="h-8 rounded-md border-0 bg-transparent pl-2 pr-7 text-sm font-code text-gray-700 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500">
+              {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.short}</option>)}
+            </select>
+            <InstallApp al={al} className="btn btn-ghost hidden md:inline-flex" label={L('Shkarko', 'Install', 'Installer')} />
+            <a href="#contact" className="btn btn-secondary hidden sm:inline-flex">{L('Provë falas', 'Free trial', 'Essai gratuit')}</a>
+            <button onClick={onLoginClick} className="btn btn-primary">{L('Kyçu', 'Log in', 'Connexion')}</button>
             <button onClick={() => setMenuOpen(o => !o)} className="btn-icon lg:hidden" aria-label="Menu">{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
           </div>
         </div>
@@ -148,11 +151,11 @@ export default function LandingPage({ onLoginClick }) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-16 md:pt-20 md:pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-medium text-blue-700">
-              <Sparkles size={13} /> {L('E re: historia e servisit me QR për çdo veturë', 'New: QR service history for every vehicle')}
+              <Sparkles size={13} /> {L('E re: historia e servisit me QR për çdo veturë', 'New: QR service history for every vehicle', 'Nouveau : historique d’entretien par QR pour chaque véhicule')}
             </span>
             <h1 className="mt-5 text-4xl md:text-[3.25rem] font-semibold tracking-tight leading-[1.08] text-gray-900">
-              {L('Ofiçina juaj, e organizuar.', 'Your workshop, organised.')}{' '}
-              <span className="text-blue-600">{L('Klientët, të kthyer.', 'Customers, coming back.')}</span>
+              {L('Ofiçina juaj, e organizuar.', 'Your workshop, organised.', 'Votre garage, bien organisé.')}{' '}
+              <span className="text-blue-600">{L('Klientët, të kthyer.', 'Customers, coming back.', 'Des clients qui reviennent.')}</span>
             </h1>
             <p className="mt-5 text-lg text-gray-600 max-w-xl leading-relaxed">
               {L(
@@ -161,27 +164,27 @@ export default function LandingPage({ onLoginClick }) {
               )}
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
-              <a href={WHATSAPP} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg"><MessageSquare size={16} /> {L('Kërko provë falas', 'Request a free trial')}</a>
-              <a href="#qr" className="btn btn-secondary btn-lg">{L('Shiko si funksionon', 'See how it works')} <ArrowRight size={16} /></a>
+              <a href={WHATSAPP} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg"><MessageSquare size={16} /> {L('Kërko provë falas', 'Request a free trial', 'Demander un essai gratuit')}</a>
+              <a href="#qr" className="btn btn-secondary btn-lg">{L('Shiko si funksionon', 'See how it works', 'Voir comment ça marche')} <ArrowRight size={16} /></a>
               <InstallApp al={al} className="btn btn-secondary btn-lg" />
             </div>
             <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
-              {[L('Provë falas', 'Free trial'), L('Ju ndihmojmë me fillimin', 'We help you get started'), L('Në shqip', 'In Albanian')].map(x => (
+              {[L('Provë falas', 'Free trial', 'Essai gratuit'), L('Ju ndihmojmë me fillimin', 'We help you get started', 'Nous vous aidons à démarrer'), L('Në shqip', 'In Albanian', 'En français')].map(x => (
                 <li key={x} className="flex items-center gap-1.5"><Check size={15} className="text-emerald-600" /> {x}</li>
               ))}
             </ul>
           </div>
 
           <div className="relative">
-            <BrowserFrame src="/screens/ballina.webp" alt={L('GarageData — ballina', 'GarageData — dashboard')} eager />
+            <BrowserFrame src="/screens/ballina.webp" alt={L('GarageData — ballina', 'GarageData — dashboard', 'GarageData — tableau de bord')} eager />
             <div className="absolute -bottom-8 right-2 sm:-right-4 w-[26%] min-w-[7rem] max-w-[11rem]">
-              <PhoneFrame src="/screens/qr-telefon.webp" alt={L('Faqja e QR në telefon', 'QR page on a phone')} eager />
+              <PhoneFrame src="/screens/qr-telefon.webp" alt={L('Faqja e QR në telefon', 'QR page on a phone', 'Page QR sur un téléphone')} eager />
             </div>
             {/* Floating card */}
             <div className="hidden sm:flex absolute -left-4 -bottom-6 items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 shadow-lg">
               <span className="flex h-9 w-9 items-center justify-center rounded-md bg-emerald-50 text-emerald-600"><Receipt size={18} /></span>
               <div className="text-sm">
-                <p className="font-medium text-gray-900">{L('Faturë e rregullt', 'Regular invoice')}</p>
+                <p className="font-medium text-gray-900">{L('Faturë e rregullt', 'Regular invoice', 'Facture numérotée')}</p>
                 <p className="font-code text-xs text-gray-500">01/102026 · €145,00</p>
               </div>
             </div>
@@ -193,10 +196,10 @@ export default function LandingPage({ onLoginClick }) {
       <section className="border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
           {[
-            { icon: Languages, t: L('Shqip & anglisht', 'Albanian & English') },
-            { icon: Smartphone, t: L('Kompjuter, tabletë, telefon', 'Desktop, tablet, phone') },
-            { icon: WifiOff, t: L('Punon edhe offline', 'Works offline') },
-            { icon: ShieldCheck, t: L('Të dhëna të sigurta', 'Secure data') },
+            { icon: Languages, t: L('Shqip & anglisht', 'Albanian & English', 'Albanais, anglais et français') },
+            { icon: Smartphone, t: L('Kompjuter, tabletë, telefon', 'Desktop, tablet, phone', 'Ordinateur, tablette, téléphone') },
+            { icon: WifiOff, t: L('Punon edhe offline', 'Works offline', 'Fonctionne hors ligne') },
+            { icon: ShieldCheck, t: L('Të dhëna të sigurta', 'Secure data', 'Données sécurisées') },
           ].map(h => (
             <div key={h.t} className="flex items-center gap-3 text-sm font-medium text-gray-700">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-700"><h.icon size={17} /></span>
@@ -210,9 +213,9 @@ export default function LandingPage({ onLoginClick }) {
       <section id="features" className="py-16 md:py-24 border-b border-gray-200 scroll-mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-12">
-            <p className="text-sm font-medium text-blue-700">{L('Veçoritë', 'Features')}</p>
-            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Gjithçka që një ofiçinë përdor çdo ditë', 'Everything a workshop uses every day')}</h2>
-            <p className="mt-3 text-gray-600">{L('Pa letra, pa tabela Excel, pa harruar asgjë.', 'No paper, no spreadsheets, nothing forgotten.')}</p>
+            <p className="text-sm font-medium text-blue-700">{L('Veçoritë', 'Features', 'Fonctionnalités')}</p>
+            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Gjithçka që një ofiçinë përdor çdo ditë', 'Everything a workshop uses every day', 'Tout ce dont un garage a besoin au quotidien')}</h2>
+            <p className="mt-3 text-gray-600">{L('Pa letra, pa tabela Excel, pa harruar asgjë.', 'No paper, no spreadsheets, nothing forgotten.', 'Sans papier, sans tableur, sans rien oublier.')}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {features.map(f => (
@@ -230,8 +233,8 @@ export default function LandingPage({ onLoginClick }) {
       <section id="qr" className="py-16 md:py-24 border-b border-gray-200 bg-gray-900 text-white scroll-mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <p className="text-sm font-medium text-blue-300">{L('Historia e servisit me QR', 'QR service history')}</p>
-            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight text-white">{L('Një stiker. Klientë që kthehen vetë.', 'One sticker. Customers who come back on their own.')}</h2>
+            <p className="text-sm font-medium text-blue-300">{L('Historia e servisit me QR', 'QR service history', 'Historique d’entretien par QR')}</p>
+            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight text-white">{L('Një stiker. Klientë që kthehen vetë.', 'One sticker. Customers who come back on their own.', 'Un autocollant. Des clients qui reviennent d’eux-mêmes.')}</h2>
             <p className="mt-4 text-gray-300 leading-relaxed">
               {L(
                 'Mekaniku zgjedh çfarë u ndërrua — vaji, filtrat, frenat ose çdo pjesë tjetër — dhe intervalin në km ose muaj. Sistemi llogarit vetë kur skadon çdo pjesë.',
@@ -240,17 +243,17 @@ export default function LandingPage({ onLoginClick }) {
             </p>
             <ul className="mt-6 space-y-3 text-sm text-gray-200">
               {[
-                L('QR i përhershëm: printohet një herë dhe vlen me vite', 'Permanent QR: printed once, valid for years'),
-                L('Klienti sheh pjesët e ndërruara, km dhe datën e servisit të radhës', 'The customer sees changed parts, mileage and the next due date'),
-                L('Paralajmërim për pjesët që skadojnë ose janë vonuar, me buton për t’ju telefonuar', 'Warnings for items due soon or overdue, with a button to call you'),
-                L('Stikeri ka logon, telefonin, uebfaqen dhe adresën tuaj', 'The sticker carries your logo, phone, website and address'),
+                L('QR i përhershëm: printohet një herë dhe vlen me vite', 'Permanent QR: printed once, valid for years', 'QR permanent : imprimé une fois, valable des années'),
+                L('Klienti sheh pjesët e ndërruara, km dhe datën e servisit të radhës', 'The customer sees changed parts, mileage and the next due date', 'Le client voit les pièces remplacées, le kilométrage et la prochaine échéance'),
+                L('Paralajmërim për pjesët që skadojnë ose janë vonuar, me buton për t’ju telefonuar', 'Warnings for items due soon or overdue, with a button to call you', 'Alertes pour les éléments bientôt dus ou en retard, avec un bouton pour vous appeler'),
+                L('Stikeri ka logon, telefonin, uebfaqen dhe adresën tuaj', 'The sticker carries your logo, phone, website and address', 'L’autocollant porte votre logo, votre téléphone, votre site web et votre adresse'),
               ].map(x => <li key={x} className="flex gap-2"><Check size={17} className="mt-0.5 shrink-0 text-emerald-400" /> {x}</li>)}
             </ul>
           </div>
 
           {/* The real customer page on a phone */}
           <div className="mx-auto w-full max-w-[17rem]">
-            <PhoneFrame src="/screens/qr-telefon.webp" alt={L('Faqja që sheh klienti kur skanon QR-në', 'The page the customer sees after scanning the QR')} />
+            <PhoneFrame src="/screens/qr-telefon.webp" alt={L('Faqja që sheh klienti kur skanon QR-në', 'The page the customer sees after scanning the QR', 'La page que voit le client après avoir scanné le QR')} />
           </div>
         </div>
       </section>
@@ -259,8 +262,8 @@ export default function LandingPage({ onLoginClick }) {
       <section id="how" className="py-16 md:py-24 border-b border-gray-200 scroll-mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-12">
-            <p className="text-sm font-medium text-blue-700">{L('Si funksionon', 'How it works')}</p>
-            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Gati për punë sot', 'Ready to work today')}</h2>
+            <p className="text-sm font-medium text-blue-700">{L('Si funksionon', 'How it works', 'Comment ça marche')}</p>
+            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Gati për punë sot', 'Ready to work today', 'Prêt à travailler dès aujourd’hui')}</h2>
           </div>
           <ol className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {steps.map((s, idx) => (
@@ -273,7 +276,7 @@ export default function LandingPage({ onLoginClick }) {
             ))}
           </ol>
           <div className="mt-8">
-            <a href={WHATSAPP} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg"><MessageSquare size={16} /> {L('Kërko provë falas', 'Request a free trial')}</a>
+            <a href={WHATSAPP} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg"><MessageSquare size={16} /> {L('Kërko provë falas', 'Request a free trial', 'Demander un essai gratuit')}</a>
           </div>
         </div>
       </section>
@@ -282,8 +285,8 @@ export default function LandingPage({ onLoginClick }) {
       <section id="gallery" className="py-16 md:py-24 bg-gray-50 border-b border-gray-200 scroll-mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">
-            <p className="text-sm font-medium text-blue-700">{L('Pamje', 'Screenshots')}</p>
-            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Ndërfaqe e qartë, e ndërtuar për ofiçinë', 'A clear interface, built for the workshop')}</h2>
+            <p className="text-sm font-medium text-blue-700">{L('Pamje', 'Screenshots', 'Captures d’écran')}</p>
+            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Ndërfaqe e qartë, e ndërtuar për ofiçinë', 'A clear interface, built for the workshop', 'Une interface claire, pensée pour l’atelier')}</h2>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0" role="tablist">
             {gallery.map((g, idx) => (
@@ -304,9 +307,9 @@ export default function LandingPage({ onLoginClick }) {
       <section id="install" className="py-16 md:py-24 border-b border-gray-200 scroll-mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-10">
-            <p className="text-sm font-medium text-blue-700">{L('Shkarko aplikacionin', 'Install the app')}</p>
-            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Në telefon dhe kompjuter, direkt nga shfletuesi', 'On your phone and computer, straight from the browser')}</h2>
-            <p className="mt-3 text-gray-600 leading-relaxed">{L('Pa App Store dhe pa skedarë për shkarkim. GarageData merr ikonën e vet, hapet si aplikacion dhe përditësohet vetë.', 'No App Store and no files to download. GarageData gets its own icon, opens like an app and updates itself.')}</p>
+            <p className="text-sm font-medium text-blue-700">{L('Shkarko aplikacionin', 'Install the app', 'Installer l’application')}</p>
+            <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Në telefon dhe kompjuter, direkt nga shfletuesi', 'On your phone and computer, straight from the browser', 'Sur votre téléphone et votre ordinateur, directement depuis le navigateur')}</h2>
+            <p className="mt-3 text-gray-600 leading-relaxed">{L('Pa App Store dhe pa skedarë për shkarkim. GarageData merr ikonën e vet, hapet si aplikacion dhe përditësohet vetë.', 'No App Store and no files to download. GarageData gets its own icon, opens like an app and updates itself.', 'Pas d’App Store ni de fichier à télécharger. GarageData a sa propre icône, s’ouvre comme une application et se met à jour tout seul.')}</p>
             <div className="mt-5"><InstallApp al={al} className="btn btn-primary btn-lg" /></div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -336,8 +339,8 @@ export default function LandingPage({ onLoginClick }) {
       {/* FAQ */}
       <section id="faq" className="py-16 md:py-24 border-b border-gray-200 scroll-mt-16">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <p className="text-sm font-medium text-blue-700">{L('Pyetje', 'FAQ')}</p>
-          <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Pyetjet më të shpeshta', 'Frequently asked questions')}</h2>
+          <p className="text-sm font-medium text-blue-700">{L('Pyetje', 'FAQ', 'FAQ')}</p>
+          <h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">{L('Pyetjet më të shpeshta', 'Frequently asked questions', 'Questions fréquentes')}</h2>
           <div className="mt-8 divide-y divide-gray-200 border-y border-gray-200">
             {faqs.map((f, idx) => (
               <div key={f.q}>
@@ -358,7 +361,7 @@ export default function LandingPage({ onLoginClick }) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="rounded-2xl bg-gradient-to-br from-blue-700 to-blue-900 text-white p-8 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             <div>
-              <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-white">{L('Kërkoni një provë falas', 'Ask for a free trial')}</h2>
+              <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-white">{L('Kërkoni një provë falas', 'Ask for a free trial', 'Demandez un essai gratuit')}</h2>
               <p className="mt-3 text-blue-100 leading-relaxed">
                 {L(
                   'Na telefononi ose na shkruani në WhatsApp. Ju tregojmë aplikacionin, ju hapim llogarinë dhe çmimi përshtatet sipas ofiçinës suaj.',
@@ -378,13 +381,13 @@ export default function LandingPage({ onLoginClick }) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row justify-between gap-4 text-sm text-gray-500">
           <div className="flex items-center gap-2">
             <img src="/icons/icon-192.png" alt="" className="h-6 w-6 object-contain" />
-            <span>© {new Date().getFullYear()} GarageData · {L('Softuer për servise dhe ofiçina', 'Software for auto repair shops')}</span>
+            <span>© {new Date().getFullYear()} GarageData · {L('Softuer për servise dhe ofiçina', 'Software for auto repair shops', 'Logiciel pour garages automobiles')}</span>
           </div>
           <div className="flex gap-4">
             <a href={`tel:${PHONE_LINK}`} className="hover:text-gray-900">{PHONE_DISPLAY}</a>
             <a href={WHATSAPP} target="_blank" rel="noreferrer" className="hover:text-gray-900">WhatsApp</a>
             <span>
-              {L('Zhvilluar nga', 'Developed by')}{' '}
+              {L('Zhvilluar nga', 'Developed by', 'Développé par')}{' '}
               <a href="https://stc-ks.com" target="_blank" rel="noopener noreferrer" className="font-medium text-gray-700 hover:underline">stc-ks.com</a>
             </span>
           </div>

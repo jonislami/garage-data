@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState } from 'react';
 import { Search, X, CheckCircle2, AlertCircle, Info } from 'lucide-react';
+import { L } from '../lib/i18n';
 
 /* ---------------- Page header ---------------- */
 export function PageHeader({ title, subtitle, children }) {
@@ -87,12 +88,11 @@ export function CardSkeleton({ count = 6 }) {
 }
 
 /* ---------------- Job status badge ---------------- */
-export function StatusBadge({ status, language }) {
-  const al = language === 'al';
+export function StatusBadge({ status }) {
   const map = {
-    'Pending': { cls: 'badge-amber', label: al ? 'Në pritje' : 'Pending' },
-    'In Progress': { cls: 'badge-blue', label: al ? 'Në proces' : 'In progress' },
-    'Completed': { cls: 'badge-green', label: al ? 'Përfunduar' : 'Completed' },
+    'Pending': { cls: 'badge-amber', label: L('Në pritje', 'Pending', 'En attente') },
+    'In Progress': { cls: 'badge-blue', label: L('Në proces', 'In progress', 'En cours') },
+    'Completed': { cls: 'badge-green', label: L('Përfunduar', 'Completed', 'Terminé') },
   };
   const s = map[status] || { cls: 'badge-gray', label: status || '—' };
   return <span className={`badge ${s.cls}`}>{s.label}</span>;

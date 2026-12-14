@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { Wrench, MapPin, Phone, Building, Globe, DollarSign, Upload, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../LanguageContext'; 
+import { L } from '../lib/i18n';
 
 export default function Onboarding({ onComplete }) {
   const { language } = useLanguage();
@@ -89,7 +90,7 @@ export default function Onboarding({ onComplete }) {
       onComplete();
     } catch (error) {
       console.error("Onboarding Error:", error);
-      alert((language === 'al' ? 'Gabim gjatë ruajtjes: ' : 'Error saving: ') + error.message);
+      alert((L('Gabim gjatë ruajtjes: ', 'Error saving: ', 'Erreur d’enregistrement : ')) + error.message);
     } finally {
       setLoading(false);
     }
@@ -99,8 +100,8 @@ export default function Onboarding({ onComplete }) {
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-lg border border-gray-200 shadow-sm p-6 sm:p-8 animate-fade-in">
         <div className="text-center mb-6">
-          <h1 className="text-xl font-semibold text-gray-900">{language === 'al' ? 'Konfiguro Ofiçinën Tënde' : 'Setup Your Workshop'}</h1>
-          <p className="text-sm text-gray-500 mt-1">{language === 'al' ? 'Detajet profesionale për faturat e tua.' : 'Professional details for your invoices.'}</p>
+          <h1 className="text-xl font-semibold text-gray-900">{L('Konfiguro Ofiçinën Tënde', 'Setup Your Workshop', 'Configurez votre garage')}</h1>
+          <p className="text-sm text-gray-500 mt-1">{L('Detajet profesionale për faturat e tua.', 'Professional details for your invoices.', 'Informations professionnelles pour vos factures.')}</p>
         </div>
 
         <form onSubmit={createWorkshop} className="space-y-4">
@@ -112,36 +113,36 @@ export default function Onboarding({ onComplete }) {
                 ) : (
                     <>
                         <Upload className="text-gray-400" size={32} />
-                        <span className="text-sm text-gray-500 text-center">{language === 'al' ? 'Kliko për të ngarkuar Logon e Ofiçinës' : 'Click to upload Workshop Logo'}</span>
+                        <span className="text-sm text-gray-500 text-center">{L('Kliko për të ngarkuar Logon e Ofiçinës', 'Click to upload Workshop Logo', 'Cliquez pour ajouter le logo du garage')}</span>
                     </>
                 )}
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={e => { const f = e.target.files[0]; if (f && f.size > 2 * 1024 * 1024) { alert(language === 'al' ? 'Logoja duhet të jetë më e vogël se 2 MB.' : 'The logo must be smaller than 2 MB.'); e.target.value = ''; return; } setLogoFile(f); }} />
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={e => { const f = e.target.files[0]; if (f && f.size > 2 * 1024 * 1024) { alert(L('Logoja duhet të jetë më e vogël se 2 MB.', 'The logo must be smaller than 2 MB.', 'Le logo doit faire moins de 2 Mo.')); e.target.value = ''; return; } setLogoFile(f); }} />
             </label>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{language === 'al' ? 'Emri i Ofiçinës / Garazhit' : 'Workshop Name'}</label>
+            <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{L('Emri i Ofiçinës / Garazhit', 'Workshop Name', 'Nom du garage')}</label>
             <div className="relative">
                 <Building className="absolute left-3 top-3 text-gray-400" size={18} />
-                <input required placeholder={language === 'al' ? 'psh. Auto Servis Titi' : 'e.g. Auto Mechanic'} className="w-full pl-10 pr-4 py-3 border rounded-lg outline-none font-bold text-gray-800 focus:ring-2 focus:ring-blue-500"
+                <input required placeholder={L('psh. Auto Servis Titi', 'e.g. Auto Mechanic', 'ex. Garage Martin')} className="w-full pl-10 pr-4 py-3 border rounded-lg outline-none font-bold text-gray-800 focus:ring-2 focus:ring-blue-500"
                     value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{language === 'al' ? 'Qyteti/Adresa' : 'City/Address'}</label>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{L('Qyteti/Adresa', 'City/Address', 'Ville / adresse')}</label>
                 <div className="relative">
                     <MapPin className="absolute left-3 top-3 text-gray-400" size={18} />
-                    <input placeholder={language === 'al' ? 'Qyteti, Rruga' : 'City, Street'} className="w-full pl-10 pr-4 py-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                    <input placeholder={L('Qyteti, Rruga', 'City, Street', 'Ville, rue')} className="w-full pl-10 pr-4 py-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                         value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} />
                 </div>
             </div>
             <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{language === 'al' ? 'Shteti' : 'Country'}</label>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{L('Shteti', 'Country', 'Pays')}</label>
                 <div className="relative">
                     <Globe className="absolute left-3 top-3 text-gray-400" size={18} />
-                    <input placeholder={language === 'al' ? 'psh. Kosovë' : 'e.g. Kosovo'} className="w-full pl-10 pr-4 py-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                    <input placeholder={L('psh. Kosovë', 'e.g. Kosovo', 'ex. France')} className="w-full pl-10 pr-4 py-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                         value={formData.country} onChange={e => setFormData({...formData, country: e.target.value})} />
                 </div>
             </div>
@@ -149,7 +150,7 @@ export default function Onboarding({ onComplete }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{language === 'al' ? 'Telefoni' : 'Phone'}</label>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{L('Telefoni', 'Phone', 'Téléphone')}</label>
                 <div className="relative">
                     <Phone className="absolute left-3 top-3 text-gray-400" size={18} />
                     <input placeholder="+383..." className="w-full pl-10 pr-4 py-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
@@ -157,7 +158,7 @@ export default function Onboarding({ onComplete }) {
                 </div>
             </div>
             <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{language === 'al' ? 'Monedha' : 'Currency'}</label>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">{L('Monedha', 'Currency', 'Devise')}</label>
                 <div className="relative">
                     <DollarSign className="absolute left-3 top-3 text-gray-400" size={18} />
                     <select className="w-full pl-10 pr-4 py-3 border rounded-lg outline-none bg-white font-bold text-gray-700 focus:ring-2 focus:ring-blue-500"
@@ -173,7 +174,7 @@ export default function Onboarding({ onComplete }) {
           
           <button type="submit" disabled={loading}
             className="btn btn-primary btn-lg w-full mt-6">
-            {loading ? (language === 'al' ? 'Po konfigurohet...' : 'Setting up...') : (language === 'al' ? 'Hap Ofiçinën' : 'Launch Workshop')}
+            {loading ? (L('Po konfigurohet...', 'Setting up...', 'Configuration…')) : (L('Hap Ofiçinën', 'Launch Workshop', 'Lancer le garage'))}
           </button>
         </form>
       </div>

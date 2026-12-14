@@ -5,6 +5,7 @@ import { useToast } from './ui';
 import { vehicleName } from '../lib/vehicle';
 import { vehicleQrUrl } from '../lib/maintenance';
 import { fileName } from '../lib/print';
+import { L } from '../lib/i18n';
 
 const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -46,12 +47,12 @@ export default function QrStickerDialog({ car, workshop, al, onClose }) {
     if (!url) return;
     QRCode.toDataURL(url, { width: 600, margin: 1, errorCorrectionLevel: 'M' })
       .then(setSrc)
-      .catch(() => toast.error(al ? 'QR kodi nuk u krijua.' : 'Could not create the QR code.'));
+      .catch(() => toast.error(L('QR kodi nuk u krijua.', 'Could not create the QR code.', 'Impossible de créer le QR code.')));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
 
   const title = `${vehicleName(car.make, car.model)}${car.plate ? ` · ${car.plate}` : ''}`;
-  const caption = al ? 'Skanoni për historinë e servisit' : 'Scan for the service history';
+  const caption = L('Skanoni për historinë e servisit', 'Scan for the service history', 'Scannez pour l’historique d’entretien');
   const shop = workshop || {};
   const contacts = [shop.phone, shop.website, shop.address].filter(Boolean);
 
@@ -155,7 +156,7 @@ export default function QrStickerDialog({ car, workshop, al, onClose }) {
 
       let href;
       try { href = canvas.toDataURL('image/png'); }
-      catch { href = src; toast.info(al ? 'Logoja nuk u përfshi në PNG; u shkarkua vetëm QR kodi.' : 'The logo could not be included; only the QR code was downloaded.'); }
+      catch { href = src; toast.info(L('Logoja nuk u përfshi në PNG; u shkarkua vetëm QR kodi.', 'The logo could not be included; only the QR code was downloaded.', 'Le logo n’a pas pu être ajouté ; seul le QR code a été téléchargé.')); }
       const a = document.createElement('a');
       a.href = href;
       a.download = `${fileName(car.clients?.full_name, 'QR', car.plate || car.id)}.png`;
@@ -166,7 +167,7 @@ export default function QrStickerDialog({ car, workshop, al, onClose }) {
   }
 
   async function copy() {
-    try { await navigator.clipboard.writeText(url); toast.success(al ? 'Linku u kopjua.' : 'Link copied.'); }
+    try { await navigator.clipboard.writeText(url); toast.success(L('Linku u kopjua.', 'Link copied.', 'Lien copié.')); }
     catch { toast.error(url); }
   }
 
@@ -174,7 +175,7 @@ export default function QrStickerDialog({ car, workshop, al, onClose }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 print:hidden" onClick={onClose}>
       <div className="card w-full max-w-sm max-h-full overflow-y-auto animate-fade-in" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className="card-header">
-          <h2 className="card-title">{al ? 'QR kodi i veturës' : 'Vehicle QR code'}</h2>
+          <h2 className="card-title">{L('QR kodi i veturës', 'Vehicle QR code', 'QR code du véhicule')}</h2>
           <button type="button" onClick={onClose} className="btn-icon" aria-label="Close"><X size={16} /></button>
         </div>
         <div className="p-5">
@@ -195,21 +196,19 @@ export default function QrStickerDialog({ car, workshop, al, onClose }) {
           </div>
           {contacts.length < 3 && (
             <p className="mt-3 text-xs text-amber-700 text-center">
-              {al ? 'Plotësoni telefonin, uebfaqen dhe adresën te Cilësimet që të dalin në stiker.' : 'Fill in phone, website and address in Settings to show them on the sticker.'}
+              {L('Plotësoni telefonin, uebfaqen dhe adresën te Cilësimet që të dalin në stiker.', 'Fill in phone, website and address in Settings to show them on the sticker.', 'Renseignez le téléphone, le site web et l’adresse dans les Paramètres pour les afficher sur l’autocollant.')}
             </p>
           )}
           <p className="mt-3 rounded-md bg-gray-50 px-3 py-2 text-xs text-gray-600 text-center">
-            {al
-              ? 'Ky QR kod është i përhershëm për këtë veturë. Printojeni vetëm një herë — çdo servis i ri shfaqet automatikisht.'
-              : 'This QR code is permanent for this vehicle. Print it once — every new service appears automatically.'}
+            {L('Ky QR kod është i përhershëm për këtë veturë. Printojeni vetëm një herë — çdo servis i ri shfaqet automatikisht.', 'This QR code is permanent for this vehicle. Print it once — every new service appears automatically.', 'Ce QR code est permanent pour ce véhicule. Imprimez-le une fois : chaque nouvel entretien apparaît automatiquement.')}
           </p>
         </div>
         <div className="px-4 py-3 border-t border-gray-200 bg-gray-50 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={copy} className="btn btn-secondary"><Copy size={16} /> {al ? 'Kopjo linkun' : 'Copy link'}</button>
+          <button type="button" onClick={copy} className="btn btn-secondary"><Copy size={16} /> {L('Kopjo linkun', 'Copy link', 'Copier le lien')}</button>
           <button type="button" onClick={downloadPng} disabled={!src || downloading} className="btn btn-secondary">
             {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} PNG
           </button>
-          <button type="button" onClick={print} disabled={!src} className="btn btn-primary"><Printer size={16} /> {al ? 'Printo stikerin' : 'Print sticker'}</button>
+          <button type="button" onClick={print} disabled={!src} className="btn btn-primary"><Printer size={16} /> {L('Printo stikerin', 'Print sticker', 'Imprimer l’autocollant')}</button>
         </div>
       </div>
     </div>

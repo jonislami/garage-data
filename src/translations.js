@@ -3,7 +3,7 @@ export const translations = {
     // Sidebar
     dashboard: 'Dashboard',
     appointments: 'Appointments',
-    clients: 'Clients',
+    clients: 'Clients & vehicles',
     cars: 'Cars',
     maintenance: 'Maintenance & QR',
     services: 'Jobs',
@@ -18,15 +18,16 @@ export const translations = {
     nav_customers: 'Customers',
     nav_finance: 'Finance',
     nav_system: 'System',
-    switch_lang: 'Shqip (AL)',
+    switch_lang: 'Language',
+    language: 'Language',
 
     // Page Headers & Descriptions (From Red Highlights)
     page_title_dashboard: 'Dashboard',
     page_desc_dashboard: 'Overview of today and this month.',
     page_title_appointments: 'Appointments',
     page_desc_appointments: 'Schedule and manage upcoming garage visits',
-    page_title_clients: 'Clients',
-    page_desc_clients: 'Manage your customer database',
+    page_title_clients: 'Clients & vehicles',
+    page_desc_clients: 'Every client with their vehicles',
     page_title_cars: 'Vehicles',
     page_desc_cars: 'Manage customer vehicles',
     page_title_services: 'Jobs',
@@ -81,7 +82,7 @@ export const translations = {
     // Sidebar
     dashboard: 'Ballina',
     appointments: 'Takimet',
-    clients: 'Klientët',
+    clients: 'Klientët & veturat',
     cars: 'Veturat',
     maintenance: 'Servisimi & QR',
     services: 'Punët',
@@ -96,15 +97,16 @@ export const translations = {
     nav_customers: 'Klientët',
     nav_finance: 'Financat',
     nav_system: 'Sistemi',
-    switch_lang: 'English (EN)',
+    switch_lang: 'Gjuha',
+    language: 'Gjuha',
 
     // Page Headers & Descriptions (From Red Highlights)
     page_title_dashboard: 'Ballina',
     page_desc_dashboard: 'Pasqyra e ditës dhe e këtij muaji.',
     page_title_appointments: 'Takimet',
     page_desc_appointments: 'Planifiko dhe menaxho vizitat e ardhshme në garazh',
-    page_title_clients: 'Klientët',
-    page_desc_clients: 'Menaxho databazën e klientëve tuaj',
+    page_title_clients: 'Klientët & veturat',
+    page_desc_clients: 'Çdo klient me veturat e tij',
     page_title_cars: 'Veturat',
     page_desc_cars: 'Menaxho veturat e klientëve',
     page_title_services: 'Punët',
@@ -153,5 +155,84 @@ export const translations = {
     // Empty States
     no_appointments: 'Nuk ka takime të planifikuara.',
     no_parts: 'Nuk u gjet asnjë pjesë.'
+  },
+
+  fr: {
+    // Sidebar
+    dashboard: 'Tableau de bord',
+    appointments: 'Rendez-vous',
+    clients: 'Clients et véhicules',
+    cars: 'Véhicules',
+    maintenance: 'Entretien et QR',
+    services: 'Interventions',
+    inspections: 'Contrôles',
+    inventory: 'Stock',
+    expenses: 'Dépenses',
+    invoices: 'Factures',
+    settings: 'Paramètres',
+    reports: 'Rapports',
+    logout: 'Se déconnecter',
+    nav_workshop: 'Atelier',
+    nav_customers: 'Clientèle',
+    nav_finance: 'Finances',
+    nav_system: 'Système',
+    switch_lang: 'Langue',
+    language: 'Langue',
+
+    // Page Headers & Descriptions
+    page_title_dashboard: 'Tableau de bord',
+    page_desc_dashboard: 'Aperçu de la journée et du mois.',
+    page_title_appointments: 'Rendez-vous',
+    page_desc_appointments: 'Planifiez et gérez les prochaines visites à l’atelier',
+    page_title_clients: 'Clients et véhicules',
+    page_desc_clients: 'Chaque client avec ses véhicules',
+    page_title_cars: 'Véhicules',
+    page_desc_cars: 'Gérez les véhicules des clients',
+    page_title_services: 'Interventions',
+    page_desc_services: 'Gérez les interventions et réparations en cours',
+    page_title_inventory: 'Stock',
+    page_desc_inventory: 'Gérez les pièces, les prix d’achat et les marges',
+    page_title_expenses: 'Dépenses',
+    page_desc_expenses: 'Suivez les frais généraux, l’outillage et les dépenses courantes de l’atelier.',
+    page_title_invoices: 'Factures',
+    page_desc_invoices: 'Consultez, imprimez et envoyez les factures.',
+
+    // General UI & Buttons
+    new_job: 'Nouvelle intervention',
+    add_client: 'Ajouter un client',
+    add_vehicle: 'Ajouter un véhicule',
+    add_part: 'Ajouter une pièce',
+    add_expense: 'Ajouter une dépense',
+    edit: 'Modifier',
+    view_pdf: 'Voir',
+    search: 'Rechercher…',
+    actions: 'Actions',
+
+    // Dashboard Details & Financials
+    todays_snapshot: 'Aujourd’hui',
+    revenue: 'Chiffre d’affaires',
+    expenses_caps: 'Dépenses',
+    pending_jobs: 'Interventions en cours',
+    total_cars: 'Véhicules',
+    this_months_financials: 'Ce mois-ci',
+    real_net_profit: 'Bénéfice net',
+    real_net_profit_desc: 'Interventions terminées moins le coût des pièces et les frais de l’atelier.',
+    revenue_vs_expenses: 'Chiffre d’affaires et dépenses — 6 derniers mois',
+    recent_jobs: 'Interventions récentes',
+
+    // Tables & Data
+    date: 'Date',
+    amount: 'Montant',
+    total: 'Total',
+    status_completed: 'Terminé',
+    category: 'Catégorie',
+    description: 'Description',
+    stock: 'Stock',
+    cost: 'Coût',
+    selling_price: 'Prix de vente',
+
+    // Empty States
+    no_appointments: 'Aucun rendez-vous planifié.',
+    no_parts: 'Aucune pièce trouvée.'
   }
 };
