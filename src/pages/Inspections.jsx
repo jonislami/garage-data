@@ -4,9 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { ClipboardCheck, Plus, X, Car, CheckCircle, AlertTriangle, XCircle, Search, Eraser, Pencil, Trash2, Settings, Save } from 'lucide-react';
 import { useLanguage } from '../LanguageContext'; 
 import { translations } from '../translations';
-import { useToast, EmptyState, CardSkeleton } from '../components/ui';
+import { useToast, EmptyState, CardSkeleton, SearchInput } from '../components/ui';
 import VehiclePicker from '../components/VehiclePicker';
-import { normalize } from '../lib/format';
+import { matches } from '../lib/format';
 import { vehicleName } from '../lib/vehicle';
 import { formatMoney, formatDate } from '../lib/format'; 
 import { L, currentLanguage } from '../lib/i18n';
@@ -170,7 +170,7 @@ export default function Inspections() {
       setEditingTemplate(JSON.parse(JSON.stringify(template))); 
 
       const { data: inspData } = await supabase.from('inspections')
-        .select(`*, cars(make, model, plate, clients(full_name))`)
+        .select(`*, cars(make, model, plate, clients(full_name, phone))`)
         .eq('workshop_id', profile.workshop_id).order('created_at', { ascending: false });
       setInspections(inspData || []);
 
@@ -310,12 +310,9 @@ export default function Inspections() {
     } catch (error) { toast.error((L('Gabim gjatë ruajtjes: ', 'Error saving inspection: ', 'Erreur lors de l’enregistrement du contrôle : ')) + error.message); }
   }
 
-  // Every typed word must match the plate, owner, make, model or advisor/technician
-  const searchWords = normalize(listSearch).split(/\s+/).filter(Boolean);
-  const filteredInspections = searchWords.length === 0 ? inspections : inspections.filter(insp => {
-    const hay = normalize([insp.cars?.plate, insp.cars?.make, insp.cars?.model, insp.cars?.clients?.full_name, insp.advisor, insp.technician].join(' '));
-    return searchWords.every(w => hay.includes(w));
-  });
+  const filteredInspections = inspections.filter(insp => matches(listSearch,
+    insp.cars?.plate, insp.cars?.make, insp.cars?.model, vehicleName(insp.cars?.make, insp.cars?.model),
+    insp.cars?.clients?.full_name, insp.cars?.clients?.phone, insp.advisor, insp.technician));
 
   return (
     <div className="page">
@@ -552,11 +549,8 @@ export default function Inspections() {
       )}
 
       {!showForm && !showTemplateEditor && inspections.length > 0 && (
-        <div className="relative mb-4 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input className="input pl-9" value={listSearch} onChange={e => setListSearch(e.target.value)}
-            placeholder={L('Kërko sipas targës, klientit, markës...', 'Search by plate, client, make...', 'Rechercher par immatriculation, client, marque...')} />
-        </div>
+        <SearchInput className="mb-4 md:max-w-md" value={listSearch} onChange={setListSearch}
+          placeholder={L('Kërko: targa, klienti, vetura…', 'Search: plate, client, vehicle…', 'Rechercher : immatriculation, client, véhicule…')} />
       )}
 
       {!showForm && !showTemplateEditor && (

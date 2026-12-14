@@ -60,7 +60,7 @@ export default function InvoicesList() {
         const [shop, res] = await Promise.all([
           supabase.from('workshops').select('currency').eq('id', profile.workshop_id).single(),
           supabase.from('services')
-            .select('*, cars ( plate, make, model, clients ( full_name, phone ) )')
+            .select('*, cars ( plate, make, model, vin, clients ( full_name, phone ) )')
             .eq('workshop_id', profile.workshop_id)
             .order('service_date', { ascending: false, nullsFirst: false })
             .order('created_at', { ascending: false }),
@@ -109,7 +109,7 @@ export default function InvoicesList() {
       }
       return matches(search,
         inv.cars?.clients?.full_name, inv.cars?.plate, inv.cars?.make, inv.cars?.model, vehicleName(inv.cars?.make, inv.cars?.model),
-        invoiceNumber(inv), inv.description, inv.cars?.clients?.phone);
+        invoiceNumber(inv), inv.description, inv.cars?.clients?.phone, inv.cars?.vin);
     });
     // Regular invoices in their number order (newest month and number first)
     if (tab === 'regular') {

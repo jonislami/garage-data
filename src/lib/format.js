@@ -52,8 +52,13 @@ export function normalize(text) {
     .replace(/[\s\-_.\/]/g, '');
 }
 
+// True when the search term is found in the fields. Several words ("arben golf") must
+// each be found somewhere, in any order.
 export function matches(term, ...fields) {
   const q = normalize(term);
   if (!q) return true;
-  return fields.some(f => normalize(f).includes(q));
+  const hay = fields.map(normalize);
+  if (hay.some(f => f.includes(q))) return true;
+  const words = String(term).split(/\s+/).map(normalize).filter(Boolean);
+  return words.length > 1 && words.every(w => hay.some(f => f.includes(w)));
 }
