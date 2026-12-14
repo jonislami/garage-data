@@ -57,7 +57,7 @@ export default function Maintenance() {
       const { data: profile } = await supabase.from('profiles').select('workshop_id').eq('id', user.id).single();
       if (profile?.workshop_id) {
         const [carsRes, shopRes] = await Promise.all([
-          supabase.from('cars').select('id, make, model, year, plate, engine, qr_token, clients(full_name, phone)')
+          supabase.from('cars').select('id, make, model, year, plate, vin, engine, qr_token, clients(full_name, phone)')
             .eq('workshop_id', profile.workshop_id).order('plate'),
           supabase.from('workshops').select('name, phone, logo_url, website, address, email').eq('id', profile.workshop_id).single(),
         ]);
@@ -103,7 +103,7 @@ export default function Maintenance() {
   }
 
   const status = useMemo(() => currentStatus(records), [records]);
-  const filteredCars = useMemo(() => cars.filter(c => matches(search, c.plate, c.make, c.model, vehicleName(c.make, c.model), c.clients?.full_name)), [cars, search]);
+  const filteredCars = useMemo(() => cars.filter(c => matches(search, c.plate, c.make, c.model, vehicleName(c.make, c.model), c.clients?.full_name, c.clients?.phone, c.vin)), [cars, search]);
 
   // ---- Car picker ----
   if (!carId || (!car && !loadingCars)) {

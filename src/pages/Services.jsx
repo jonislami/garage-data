@@ -150,7 +150,7 @@ export default function Services() {
         const [shop, serviceRes, carRes, invRes] = await Promise.all([
           supabase.from('workshops').select('currency').eq('id', wid).single(),
           supabase.from('services')
-            .select('*, cars ( make, model, plate, clients ( full_name ) ), service_items ( description, category, price, cost_price, quantity, unit )')
+            .select('*, cars ( make, model, plate, vin, clients ( full_name, phone ) ), service_items ( description, category, price, cost_price, quantity, unit )')
             .eq('workshop_id', wid)
             .order('service_date', { ascending: false, nullsFirst: false })
             .order('created_at', { ascending: false }),
@@ -354,7 +354,7 @@ export default function Services() {
       return matches(
         search,
         s.cars?.make, s.cars?.model, vehicleName(s.cars?.make, s.cars?.model), s.cars?.plate,
-        s.cars?.clients?.full_name, s.description, s.invoice_notes,
+        s.cars?.clients?.full_name, s.cars?.clients?.phone, s.cars?.vin, s.description, s.invoice_notes,
         invoiceNumber(s), String(s.cost),
         ...(s.service_items || []).map(i => i.description),
       );

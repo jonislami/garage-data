@@ -4,9 +4,10 @@ import { Plus, Trash2, Calendar as CalendarIcon, Clock, CheckCircle, Car, User, 
 import { useSync } from '../contexts/SyncContext'; 
 import { useLanguage } from '../LanguageContext'; 
 import { translations } from '../translations';
-import { useToast } from '../components/ui';
+import { useToast, SearchInput } from '../components/ui';
+import VehiclePicker from '../components/VehiclePicker';
 import { vehicleName } from '../lib/vehicle';
-import { formatMoney, formatDate } from '../lib/format'; 
+import { formatMoney, formatDate, matches } from '../lib/format'; 
 import { L } from '../lib/i18n';
 
 export default function Appointments() {
@@ -24,6 +25,7 @@ export default function Appointments() {
 
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState('calendar'); 
+  const [listSearch, setListSearch] = useState('');
 
   const [formData, setFormData] = useState({
     car_id: '',
@@ -74,9 +76,9 @@ export default function Appointments() {
         localStorage.setItem('sonic_appointments_cache', JSON.stringify(aptData || []));
 
         const { data: carData } = await supabase.from('cars')
-          .select('id, make, model, plate, client_id, clients(full_name, phone)')
+          .select('id, make, model, year, plate, vin, client_id, clients(full_name, phone)')
           .eq('workshop_id', profile.workshop_id)
-          .order('make');
+          .order('plate');
         
         setCars(carData || []);
         localStorage.setItem('sonic_cars_cache', JSON.stringify(carData || []));
@@ -242,6 +244,10 @@ export default function Appointments() {
   const prevMonth = () => setCurrentDate(new Date(currentYear, currentMonthIndex - 1, 1));
   const goToday = () => setCurrentDate(new Date());
 
+  const filteredAppointments = appointments.filter(apt => matches(listSearch,
+    apt.cars?.plate, apt.cars?.make, apt.cars?.model, vehicleName(apt.cars?.make, apt.cars?.model),
+    apt.cars?.clients?.full_name, apt.cars?.clients?.phone, apt.description));
+
   const getAppointmentsForDay = (day) => {
     return appointments.filter(apt => {
       const d = new Date(apt.appointment_date);
@@ -291,10 +297,7 @@ export default function Appointments() {
             
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{L('Automjeti & Pronari', 'Vehicle & Owner', 'Véhicule et propriétaire')}</label>
-              <select required className="w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white" value={formData.car_id} onChange={e => setFormData({...formData, car_id: e.target.value})}>
-                 <option value="">{L('-- Zgjidh Veturën --', '-- Select Car --', '-- Choisir un véhicule --')}</option>
-                 {cars.map(c => <option key={c.id} value={c.id}>{c.clients?.full_name} - {c.make} {c.model} [{c.plate}]</option>)}
-              </select>
+              <VehiclePicker cars={cars} value={formData.car_id} onChange={id => setFormData(f => ({ ...f, car_id: id }))} autoFocus={!formData.car_id} />
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -427,8 +430,15 @@ export default function Appointments() {
 
       {/* PAMJA LISTË */}
       {!showForm && viewMode === 'list' && (
+        <SearchInput className="mb-4 md:max-w-md" value={listSearch} onChange={setListSearch}
+          placeholder={L('Kërko: targa, klienti, telefoni…', 'Search: plate, client, phone…', 'Rechercher : immatriculation, client, téléphone…')} />
+      )}
+      {!showForm && viewMode === 'list' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in">
-          {loading ? <p>{L('Duke ngarkuar...', 'Loading...', 'Chargement…')}</p> : appointments.map(apt => {
+          {!loading && listSearch && filteredAppointments.length === 0 && (
+            <p className="col-span-full text-sm text-gray-500">{L('Asnjë takim nuk u gjet.', 'No appointments found.', 'Aucun rendez-vous trouvé.')}</p>
+          )}
+          {loading ? <p>{L('Duke ngarkuar...', 'Loading...', 'Chargement…')}</p> : filteredAppointments.map(apt => {
             const { date, time } = formatDateTime(apt.appointment_date);
             
             let statusColor = "bg-gray-100 text-gray-700";
