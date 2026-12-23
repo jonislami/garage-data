@@ -11,8 +11,8 @@ const EMPTY = {
   is_business: false, fiscal_number: '', unique_number: '', vat_number: '', siren: '', country: '',
 };
 
-// New / edit client. French workshops ask for SIREN + VAT number, Kosovo ones for fiscal / unique / VAT number.
-export default function ClientForm({ client, taxCountry = 'XK', onSaved, onCancel }) {
+// New / edit client. `initial` fills in a new one (from an appointment). French workshops ask for SIREN + VAT number, Kosovo ones for fiscal / unique / VAT number.
+export default function ClientForm({ client, initial, taxCountry = 'XK', onSaved, onCancel }) {
   const { isOnline, addToQueue } = useSync();
   const toast = useToast();
   const [saving, setSaving] = useState(false);
@@ -20,7 +20,7 @@ export default function ClientForm({ client, taxCountry = 'XK', onSaved, onCance
     full_name: client.full_name || '', phone: client.phone || '', email: client.email || '', address: client.address || '',
     is_business: !!client.is_business, fiscal_number: client.fiscal_number || '', unique_number: client.unique_number || '',
     vat_number: client.vat_number || '', siren: client.siren || '', country: client.country || '',
-  } : EMPTY));
+  } : { ...EMPTY, ...initial }));
   const french = taxCountry === 'FR';
   const set = key => e => setForm({ ...form, [key]: e.target.value });
 
