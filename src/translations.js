@@ -82,7 +82,7 @@ export const translations = {
   al: {
     // Sidebar
     dashboard: 'Ballina',
-    appointments: 'Takimet',
+    appointments: 'Terminet',
     clients: 'Klientët & veturat',
     cars: 'Veturat',
     maintenance: 'Servisimi & QR',
@@ -105,7 +105,7 @@ export const translations = {
     // Page Headers & Descriptions (From Red Highlights)
     page_title_dashboard: 'Ballina',
     page_desc_dashboard: 'Pasqyra e ditës dhe e këtij muaji.',
-    page_title_appointments: 'Takimet',
+    page_title_appointments: 'Terminet',
     page_desc_appointments: 'Planifiko dhe menaxho vizitat e ardhshme në garazh',
     page_title_clients: 'Klientët & veturat',
     page_desc_clients: 'Çdo klient me veturat e tij',
@@ -155,7 +155,7 @@ export const translations = {
     selling_price: 'Çmimi i shitjes',
     
     // Empty States
-    no_appointments: 'Nuk ka takime të planifikuara.',
+    no_appointments: 'Nuk ka termine të planifikuara.',
     no_parts: 'Nuk u gjet asnjë pjesë.'
   },
 

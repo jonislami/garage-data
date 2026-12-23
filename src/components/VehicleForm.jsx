@@ -15,8 +15,8 @@ export const engineLabel = e => ({
 
 const normPlate = p => String(p || '').toUpperCase().replace(/\s+/g, '').trim();
 
-// New / edit vehicle of a client. `clients` lets an existing vehicle move to another owner.
-export default function VehicleForm({ car, clientId, clients = [], allCars = [], onSaved, onCancel }) {
+// New / edit vehicle of a client. `clients` lets an existing vehicle move to another owner. `initial` fills in a new one (from an appointment).
+export default function VehicleForm({ car, initial, clientId, clients = [], allCars = [], onSaved, onCancel }) {
   const { isOnline, addToQueue } = useSync();
   const toast = useToast();
   const [saving, setSaving] = useState(false);
@@ -24,6 +24,7 @@ export default function VehicleForm({ car, clientId, clients = [], allCars = [],
   const [form, setForm] = useState(() => ({
     client_id: car?.client_id || clientId || '', make: car?.make || '', model: car?.model || '',
     year: car?.year || '', plate: car?.plate || '', vin: car?.vin || '', engine_type: car?.engine_type || 'Diesel',
+    ...(car ? {} : initial),
   }));
   const set = key => e => setForm({ ...form, [key]: e.target.value });
 

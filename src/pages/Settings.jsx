@@ -27,7 +27,7 @@ const TABLE_LABELS = {
   },
   al: {
     clients: 'Klientët', cars: 'Veturat', inventory: 'Artikujt në stok', services: 'Faturat / punët',
-    service_items: 'Rreshtat e faturave', expenses: 'Shpenzimet', appointments: 'Takimet', inspections: 'Inspektimet',
+    service_items: 'Rreshtat e faturave', expenses: 'Shpenzimet', appointments: 'Terminet', inspections: 'Inspektimet',
   },
 };
 
@@ -45,7 +45,7 @@ const GROUP_LABELS = {
     inventory: ['Stoku', 'Pjesët, numrat e pjesëve, sasitë dhe çmimet'],
     invoices: ['Faturat', 'Punët me të gjithë artikujt'],
     expenses: ['Shpenzimet', 'Kostot e ofiçinës'],
-    appointments: ['Takimet', 'Rezervimet në kalendar'],
+    appointments: ['Terminet', 'Rezervimet në kalendar'],
     inspections: ['Inspektimet', 'Raportet e inspektimit'],
   },
   fr: {
@@ -188,7 +188,7 @@ function BackupRestore({ al }) {
             <div className="h-9 w-9 shrink-0 flex items-center justify-center rounded-md border border-gray-200 bg-gray-50 text-gray-500"><FileJson size={18} /></div>
             <div>
               <p className="text-sm font-medium text-gray-900">{L('Kopje rezervë e plotë', 'Full backup', 'Sauvegarde complète')}</p>
-              <p className="text-sm text-gray-500">{L('Stoku, klientët, veturat, faturat, shpenzimet, takimet dhe inspektimet në një skedar .json.', 'Stock, clients, vehicles, invoices, expenses, appointments and inspections in one .json file.', 'Stock, clients, véhicules, factures, dépenses, rendez-vous et contrôles dans un seul fichier .json.')}</p>
+              <p className="text-sm text-gray-500">{L('Stoku, klientët, veturat, faturat, shpenzimet, terminet dhe inspektimet në një skedar .json.', 'Stock, clients, vehicles, invoices, expenses, appointments and inspections in one .json file.', 'Stock, clients, véhicules, factures, dépenses, rendez-vous et contrôles dans un seul fichier .json.')}</p>
             </div>
           </div>
           <button onClick={handleBackup} disabled={!!busy} className="btn btn-primary shrink-0">
