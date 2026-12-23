@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, Pencil, Trash2, Plus, Phone, Mail, MapPin, Car, Wrench, QrCode, FileText, Building2 } from 'lucide-react';
+import { ArrowLeft, Pencil, Trash2, Plus, Phone, Mail, MapPin, Car, Wrench, QrCode, FileText, Building2, CalendarPlus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useSync } from '../contexts/SyncContext';
 import { EmptyState, StatusBadge, useToast } from '../components/ui';
@@ -178,7 +178,8 @@ export default function ClientProfile() {
                 </dl>
               )}
             </div>
-            <div className="flex gap-2 shrink-0">
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <Link to={`/appointments?client=${client.id}`} className="btn btn-primary"><CalendarPlus size={15} /> {L('Lër termin', 'New appointment', 'Prendre rendez-vous')}</Link>
               <button onClick={() => setEditing(true)} className="btn btn-secondary"><Pencil size={15} /> {L('Ndrysho', 'Edit', 'Modifier')}</button>
               <button onClick={handleDeleteClient} className="btn-icon-danger" title={L('Fshi klientin', 'Delete client', 'Supprimer le client')}><Trash2 size={16} /></button>
             </div>
@@ -223,6 +224,7 @@ export default function ClientProfile() {
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link to={`/services?new=1&car=${car.id}`} className="btn btn-secondary btn-sm"><Wrench size={14} /> {L('Punë e re', 'New job', 'Nouvelle intervention')}</Link>
+                <Link to={`/appointments?client=${client.id}&car=${car.id}`} className="btn btn-secondary btn-sm"><CalendarPlus size={14} /> {L('Termin', 'Appointment', 'Rendez-vous')}</Link>
                 <Link to={`/maintenance?car=${car.id}`} className="btn btn-ghost btn-sm"><QrCode size={14} /> {L('Servisimi & QR', 'Maintenance & QR', 'Entretien et QR')}</Link>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Plus, Trash2, Calendar as CalendarIcon, Clock, Pencil, Phone, ChevronLeft, ChevronRight, List, CalendarDays } from 'lucide-react';
 import { useSync } from '../contexts/SyncContext'; 
@@ -22,7 +23,7 @@ export default function Appointments() {
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [clients, setClients] = useState([]);
-  const [form, setForm] = useState(null); // { id } an appointment, { date } a new one
+  const [form, setForm] = useState(null); // { id } an appointment, { date, client, car } a new one
   const showForm = !!form;
 
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -42,6 +43,16 @@ export default function Appointments() {
   const currentDays = L(dayNamesAl, dayNamesEn, dayNamesFr);
 
   useEffect(() => { fetchData(); }, []);
+
+  // /appointments?client=<id>&car=<id>: "New appointment" from a client's profile
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const id = searchParams.get('client');
+    if (!id || loading) return;
+    const client = clients.find(c => c.id === id);
+    if (client) setForm({ client, car: cars.find(c => c.id === searchParams.get('car')) });
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams, loading, clients, cars]);
 
   async function fetchData() {
     setLoading(true);
@@ -243,7 +254,7 @@ export default function Appointments() {
       </div>
 
       {showForm && (
-        <AppointmentForm key={form.id || form.date || 'new'} appointment={appointments.find(x => x.id === form.id)} initialDate={form.date}
+        <AppointmentForm key={form.id || form.date || form.client?.id || 'new'} appointment={appointments.find(x => x.id === form.id)} initialDate={form.date} initialClient={form.client} initialCar={form.car}
           appointments={appointments} cars={cars} clients={clients}
           onSave={handleSave} onLink={handleLink} onDelete={handleDelete} onCancel={() => setForm(null)} onProfilesChanged={handleProfiles} />
       )}
