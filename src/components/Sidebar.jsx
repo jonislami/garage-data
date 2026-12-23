@@ -5,10 +5,11 @@ import { isSuperAdminEmail } from '../lib/admin';
 import {
   LayoutDashboard, Users, Car, FileText, LogOut, Wrench, Package, Settings,
   ClipboardCheck, Menu, X, Languages, Receipt, ShieldAlert, CalendarDays,
-  Wifi, WifiOff, RefreshCw, BarChart3, QrCode,
+  Wifi, WifiOff, RefreshCw, BarChart3, QrCode, SearchCheck,
 } from 'lucide-react';
 import { useLanguage } from '../LanguageContext';
 import { useSync } from '../contexts/SyncContext';
+import { canSearchPrices } from '../lib/access';
 import InstallApp from './InstallApp';
 import { LANGUAGES } from '../lib/i18n';
 import { L } from '../lib/i18n';
@@ -44,6 +45,7 @@ export default function Sidebar() {
   const mechanicMenu = [
     { items: [
       { name: t('dashboard'), icon: LayoutDashboard, path: '/' },
+      ...(canSearchPrices() ? [{ name: t('prices'), icon: SearchCheck, path: '/prices' }] : []),
     ] },
     { label: t('nav_workshop'), items: [
       { name: t('appointments'), icon: CalendarDays, path: '/appointments' },

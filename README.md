@@ -31,6 +31,15 @@ Settings → **Backup & restore**
   Restore is a *merge*. Missing records are added and records with the same ID are overwritten. Nothing created after the backup is deleted.
   Invoices are restored together with the vehicles and clients they belong to.
 
+## Price search ("Kërko çmimin")
+
+Internal page (`/prices`) that answers "what did we charge for this before?" from the saved invoices. Visible only to the garages listed in `src/lib/access.js` (Sonic Garage); the data is protected by row level security as everywhere else. It needs no migration and no manual entry: it reads the invoices each time it opens.
+
+- `src/lib/prices/lexicon.js`: spellings, parts and part makers. **Add a new spelling or maker here** and old and new invoices are recognised with it.
+- `src/lib/prices/vehicles.js`: reads make, model, generation, year and engine from free text.
+- `src/lib/prices/engine.js`: groups invoice lines, searches and suggests.
+- `npm test` runs the checks.
+
 ## Design system
 
 Shared styles are in `src/index.css` (`.btn`, `.input`, `.card`, `.table`, `.badge`, `.plate`, …) and shared components are in `src/components/ui.jsx` (`PageHeader`, `SearchInput`, `EmptyState`, skeletons and toasts). Corners are small (4–8px) and there are no pill-shaped buttons.

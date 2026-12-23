@@ -25,6 +25,8 @@ import { SyncProvider } from './contexts/SyncContext';
 import { ToastProvider } from './components/ui';
 import { formatDate } from './lib/format';
 import Reports from './pages/Reports';
+import PriceSearch from './pages/PriceSearch';
+import { canSearchPrices } from './lib/access';
 import Maintenance from './pages/Maintenance';
 import VehicleQR from './pages/VehicleQR';
 
@@ -244,6 +246,8 @@ function MainApp() {
             <Route path="/expenses" element={<Expenses />} />
             <Route path="/appointments" element={<Appointments />} />
             <Route path="/reports" element={<Reports />} />
+            {/* Internal to Sonic Garage */}
+            {!isAdmin && canSearchPrices() && <Route path="/prices" element={<PriceSearch />} />}
             <Route path="/maintenance" element={<Maintenance />} />
             
             <Route path="/admin" element={<SuperAdmin />} />
