@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Plus, Trash2, Wrench, Package, FileText, X, Check, Pencil } from 'lucide-react';
 import { useSync } from '../contexts/SyncContext';
@@ -68,6 +68,7 @@ function StockPicker({ inventory, onPick, al, currency }) {
 
 export default function Services() {
   const navigate = useNavigate();
+  const { state: navState } = useLocation();
   const [searchParams] = useSearchParams();
   const editId = searchParams.get('edit');
   const wantsNew = searchParams.get('new');
@@ -96,7 +97,7 @@ export default function Services() {
   const tax = useWorkshopTax();
   const [jobStatus, setJobStatus] = useState('Pending');
   const [serviceDate, setServiceDate] = useState(todayISO());
-  const [lineItems, setLineItems] = useState([]);
+  const [lineItems, setLineItems] = useState(() => (navState?.offerItems || []).map(i => ({ ...EMPTY_ITEM, ...i }))); // from “Kërko çmimin”
   const [newItem, setNewItem] = useState(EMPTY_ITEM);
   const [discount, setDiscount] = useState('');
   const [invoiceNotes, setInvoiceNotes] = useState('');
