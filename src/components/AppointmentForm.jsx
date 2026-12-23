@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, ChevronDown, Link2, Trash2, UserPlus, Wrench, X } from 'lucide-react';
 import ClientForm from './ClientForm';
 import VehicleForm from './VehicleForm';
-import VehiclePicker from './VehiclePicker';
+import ClientPicker from './ClientPicker';
 import { useToast } from './ui';
 import { formatDate, normalize, todayISO } from '../lib/format';
 import { vehicleName } from '../lib/vehicle';
@@ -43,8 +43,15 @@ function findMatches(name, vehicle, cars, clients) {
 
 const text = v => (v || '').trim();
 
+// A registered client; the vehicle too when there is only one
+function fromClient(client, cars) {
+  const own = cars.filter(c => c.client_id === client.id);
+  const car = own.length === 1 ? own[0] : null;
+  return { client_id: client.id, name: client.full_name, car_id: car?.id || '', ...(car ? { vehicle: vehicleName(car.make, car.model) } : {}) };
+}
+
 // Booking in a few seconds: a name or a vehicle, a day and an hour. Everything else is optional.
-export default function AppointmentForm({ appointment, initialDate, appointments, cars, clients, onSave, onLink, onDelete, onCancel, onProfilesChanged }) {
+export default function AppointmentForm({ appointment, initialDate, initialClient, initialCar, appointments, cars, clients, onSave, onLink, onDelete, onCancel, onProfilesChanged }) {
   const toast = useToast();
   const { tax_country } = useWorkshopTax();
   const a = appointment;
@@ -54,11 +61,12 @@ export default function AppointmentForm({ appointment, initialDate, appointments
     plate: a?.guest_plate || '', vin: a?.guest_vin || '', engine: a?.guest_engine || '',
     date: a ? datePart(a.appointment_date) : initialDate || todayISO(), time: a ? timePart(a.appointment_date) : '',
     description: a?.description || '', status: a?.status || 'Scheduled',
+    ...(!a && initialClient ? fromClient(initialClient, initialCar ? [initialCar] : cars) : {}),
   }));
   const [more, setMore] = useState(!!a);
   const [saving, setSaving] = useState(false);
   const [step, setStep] = useState(null); // 'client' | 'vehicle': creating the profiles on arrival
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState(false); // choosing a registered client
   const patch = values => setForm(f => ({ ...f, ...values }));
   const set = key => e => patch({ [key]: e.target.value });
 
@@ -68,7 +76,7 @@ export default function AppointmentForm({ appointment, initialDate, appointments
 
   const matches = useMemo(() => {
     if (form.car_id) return [];
-    if (form.client_id) return cars.filter(c => c.client_id === form.client_id).slice(0, MAX_MATCHES).map(c => ({ key: c.id, car: c }));
+    if (form.client_id) return cars.filter(c => c.client_id === form.client_id).map(c => ({ key: c.id, car: c }));
     return findMatches(form.name, form.vehicle, cars, clients);
   }, [form.car_id, form.client_id, form.name, form.vehicle, cars, clients]);
 
@@ -83,7 +91,11 @@ export default function AppointmentForm({ appointment, initialDate, appointments
 
   function choose(m) {
     patch(m.car ? { car_id: m.car.id, client_id: m.car.client_id || '', name: m.car.clients?.full_name || form.name, vehicle: vehicleName(m.car.make, m.car.model) } : { client_id: m.client.id, name: m.client.full_name });
-    setPicking(false);
+  }
+
+  function chooseClient(c) {
+    patch(fromClient(c, cars));
+    if (a) setPicking(false);
   }
 
   function unlink() {
@@ -97,6 +109,9 @@ export default function AppointmentForm({ appointment, initialDate, appointments
   async function submit(e) {
     e.preventDefault();
     if (saving) return;
+    if (!a && picking && !form.car_id && !form.client_id) {
+      return toast.error(L('Zgjidhni klientin nga lista.', 'Choose the client from the list.', 'Choisissez le client dans la liste.'));
+    }
     if (!form.car_id && !form.client_id && !text(form.name) && !text(form.vehicle)) {
       return toast.error(L('Shkruani emrin e klientit ose veturën.', 'Enter the client’s name or the vehicle.', 'Saisissez le nom du client ou le véhicule.'));
     }
@@ -144,6 +159,8 @@ export default function AppointmentForm({ appointment, initialDate, appointments
     );
   }
 
+  const showPicker = picking && !form.car_id && !form.client_id;
+
   return (
     <form onSubmit={submit} noValidate className="card mx-auto mb-8 max-w-2xl animate-fade-in">
       <div className="card-header">
@@ -163,7 +180,17 @@ export default function AppointmentForm({ appointment, initialDate, appointments
           </div>
         )}
 
-        {!form.car_id && (
+        {!a && !form.car_id && !form.client_id && (
+          <div className="flex gap-2">
+            {[[false, L('Klient i ri', 'New client', 'Nouveau client')], [true, L('Klient i regjistruar', 'Registered client', 'Client enregistré')]].map(([on, label]) => (
+              <button key={label} type="button" aria-pressed={picking === on} onClick={() => setPicking(on)}
+                className={`btn h-10 flex-1 px-2 ${picking === on ? 'border-blue-600 bg-blue-50 text-blue-800' : 'btn-secondary'}`}>{label}</button>
+            ))}
+          </div>
+        )}
+        {showPicker && !a && <ClientPicker clients={clients} cars={cars} onPick={chooseClient} />}
+
+        {!form.car_id && !(showPicker && !a) && (
           <div className={`keep-cols grid gap-3 ${linkedClientOnly ? '' : 'grid-cols-2'}`}>
             {!linkedClientOnly && (
               <div>
@@ -179,9 +206,11 @@ export default function AppointmentForm({ appointment, initialDate, appointments
           </div>
         )}
 
-        {matches.length > 0 && (
+        {matches.length > 0 && !showPicker && (
           <div>
-            <p className="label">{L('Janë në sistem – prek për ta zgjedhur', 'Already in the system – tap to choose', 'Déjà enregistrés – touchez pour choisir')}</p>
+            <p className="label">{form.client_id
+              ? L('Veturat e klientit – prek për ta zgjedhur', 'The client’s vehicles – tap to choose', 'Véhicules du client – touchez pour choisir')
+              : L('Janë në sistem – prek për ta zgjedhur', 'Already in the system – tap to choose', 'Déjà enregistrés – touchez pour choisir')}</p>
             <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
               {matches.map(m => (
                 <li key={m.key}>
@@ -239,9 +268,9 @@ export default function AppointmentForm({ appointment, initialDate, appointments
               <button type="button" onClick={() => setStep(form.client_id ? 'vehicle' : 'client')} className="btn btn-primary h-10">
                 <UserPlus size={16} /> {form.client_id ? L('Shto veturën', 'Add the vehicle', 'Ajouter le véhicule') : L('Krijo klient dhe veturë', 'Create client and vehicle', 'Créer client et véhicule')}
               </button>
-              <button type="button" onClick={() => setPicking(p => !p)} className="btn btn-secondary h-10"><Link2 size={16} /> {L('Zgjidh ekzistues', 'Choose existing', 'Choisir un existant')}</button>
+              {!form.client_id && <button type="button" onClick={() => setPicking(p => !p)} className="btn btn-secondary h-10"><Link2 size={16} /> {L('Klient i regjistruar', 'Registered client', 'Client enregistré')}</button>}
             </div>
-            {picking && <div className="mt-2"><VehiclePicker cars={cars} value="" autoFocus onChange={id => { const c = cars.find(x => x.id === id); if (c) choose({ car: c }); }} /></div>}
+            {showPicker && <div className="mt-2"><ClientPicker clients={clients} cars={cars} onPick={chooseClient} /></div>}
           </div>
         )}
         {a?.car_id && a.car_id === form.car_id && (
